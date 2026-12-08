@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>SuSu 播放器 · 全真机录屏与截图工作台</title>
     <!-- 浏览器标签页图标 (上传到 GitHub Pages 后不再显示地球图标) -->
-    <link rel="icon" href="favicon.png?v=20261209_v66" type="image/png">
+    <link rel="icon" href="favicon.png?v=20261209_v67" type="image/png">
     <!-- 引入官方原生级字体（异步非阻塞加载，首屏优先使用本机苹方/微软雅黑/思源系统字体秒开，绝不拖慢首屏） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261209_v66">
+    <link rel="stylesheet" href="style.css?v=20261209_v67">
     <style>
         /* ====== 内置加固样式：彻底解决右侧卡片并排歪斜与画质徽标/中央按键美化 ====== */
         .sidebar .tab-panel.active {
@@ -190,7 +190,15 @@
                 <option value="3">⏩ 3.0x 倍速</option>
             </select>
         </div>
-        <button class="btn btn-save-img" id="btn-save-img">📸 保存高清截图</button>
+        <div class="dl-qr-pair">
+            <button class="btn btn-save-img" id="btn-save-img">📸 保存高清截图</button>
+            <button type="button" class="btn btn-qr-trigger btn-qr-img" id="btn-qr-img" title="点击0.2秒立即弹出大图二维码（自动将高清截图同步到 shanchuan.win 供手机扫码秒下）">
+                <svg class="qr-mini-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 0h3v2h-3v-2zm3 3h2v2h-2v-2zm-3 2h2v3h-2v-3zm4 1h4v2h-4v-2zm2-3h2v2h-2v-2z"/>
+                </svg>
+                <span>扫码</span>
+            </button>
+        </div>
         
         <div class="record-group">
             <select id="sel-record-sec">
@@ -201,7 +209,15 @@
             </select>
             <input type="number" id="in-custom-sec" value="10" min="0.5" max="600" step="0.1" style="display: none;" title="输入自定义秒数">
         </div>
-        <button class="btn btn-save-vid" id="btn-save-vid">🎥 录屏导出视频</button>
+        <div class="dl-qr-pair">
+            <button class="btn btn-save-vid" id="btn-save-vid">🎥 录屏导出视频</button>
+            <button type="button" class="btn btn-qr-trigger btn-qr-vid" id="btn-qr-vid" title="点击0.2秒立即弹出大图二维码（自动将超清 MP4 视频与文案同步到 shanchuan.win 供手机扫码下载）">
+                <svg class="qr-mini-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 0h3v2h-3v-2zm3 3h2v2h-2v-2zm-3 2h2v3h-2v-3zm4 1h4v2h-4v-2zm2-3h2v2h-2v-2z"/>
+                </svg>
+                <span>扫码</span>
+            </button>
+        </div>
         <button class="btn btn-theme-toggle" id="btn-toggle-theme" title="切换日间/夜间模式（对全部 4 种模式预览与截图/录屏导出生效）">
             <span class="theme-icon" id="theme-toggle-icon">🌙</span>
             <span class="theme-txt" id="theme-toggle-txt">日 / 夜</span>
@@ -1482,8 +1498,20 @@
                 <span class="preview-badge">100% 录屏与截图真机效果</span>
             </div>
             <div class="preview-modal-actions">
-                <button class="btn btn-save-img" onclick="document.getElementById('btn-save-img').click()">📸 立即保存高清图</button>
-                <button class="btn btn-save-vid" onclick="document.getElementById('btn-save-vid').click()">🎥 立即录屏导出视频</button>
+                <div class="dl-qr-pair">
+                    <button class="btn btn-save-img" onclick="document.getElementById('btn-save-img').click()">📸 立即保存高清图</button>
+                    <button type="button" class="btn btn-qr-trigger btn-qr-img" onclick="document.getElementById('btn-qr-img').click()" title="生成闪传大图二维码扫码下载高清图">
+                        <svg class="qr-mini-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 0h3v2h-3v-2zm3 3h2v2h-2v-2zm-3 2h2v3h-2v-3zm4 1h4v2h-4v-2zm2-3h2v2h-2v-2z"/></svg>
+                        <span>扫码</span>
+                    </button>
+                </div>
+                <div class="dl-qr-pair">
+                    <button class="btn btn-save-vid" onclick="document.getElementById('btn-save-vid').click()">🎥 立即录屏导出视频</button>
+                    <button type="button" class="btn btn-qr-trigger btn-qr-vid" onclick="document.getElementById('btn-qr-vid').click()" title="生成闪传大图二维码扫码下载超清视频">
+                        <svg class="qr-mini-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 0h3v2h-3v-2zm3 3h2v2h-2v-2zm-3 2h2v3h-2v-3zm4 1h4v2h-4v-2zm2-3h2v2h-2v-2z"/></svg>
+                        <span>扫码</span>
+                    </button>
+                </div>
                 <button class="btn btn-secondary" id="btn-close-preview">✕ 退出全屏</button>
             </div>
         </div>
@@ -1492,6 +1520,84 @@
         </div>
         <div class="preview-modal-footer">
             <button class="btn btn-secondary btn-sm" id="btn-preview-pause-toggle">⏯️ 播放 / 暂停控制</button>
+        </div>
+    </div>
+
+    <!-- ⚡ 闪传 (shanchuan.win) 极速直连大图扫码下载弹窗 -->
+    <div class="shanchuan-qr-modal" id="shanchuan-qr-modal" aria-hidden="true">
+        <div class="sc-qr-backdrop" id="sc-qr-backdrop"></div>
+        <div class="sc-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="sc-qr-dialog-title">
+            <div class="sc-qr-top-head">
+                <div class="sc-qr-brand-row">
+                    <span class="sc-qr-bolt">⚡</span>
+                    <span id="sc-qr-dialog-title">闪传极速扫码下载</span>
+                    <a href="https://shanchuan.win" target="_blank" rel="noopener" class="sc-qr-domain-pill">shanchuan.win</a>
+                </div>
+                <button type="button" class="sc-qr-close-btn" id="btn-sc-qr-close" title="关闭弹窗 (Esc)">✕</button>
+            </div>
+
+            <!-- 顶部三种快传模式一键切换（截图码 / 视频码 / 文字与自定义文件码） -->
+            <div class="sc-mode-tabs">
+                <button type="button" class="sc-mode-tab active" id="btn-sc-tab-img" data-sc-mode="img">📸 当前高清截图</button>
+                <button type="button" class="sc-mode-tab" id="btn-sc-tab-vid" data-sc-mode="vid">🎥 当前超清视频</button>
+                <button type="button" class="sc-mode-tab" id="btn-sc-tab-custom" data-sc-mode="custom">📝 传文字 / 其它文件</button>
+            </div>
+
+            <label class="sc-with-copy-row" id="sc-with-copy-wrap">
+                <input type="checkbox" id="sw-sc-with-copy" checked>
+                <span>顺带附上当前标题与作品文案文字（手机扫码可一键复制文案）</span>
+            </label>
+
+            <!-- 自定义文字 / 粘贴图片视频发送面板（点击“传文字 / 其它文件”展开，支持 Ctrl+V 直接粘贴图片/视频/文字） -->
+            <div class="sc-custom-panel" id="sc-custom-panel" style="display: none;">
+                <textarea id="in-sc-custom-text" rows="3" placeholder="输入或粘贴要传到手机的文字、链接、文案（也支持直接在此按 Ctrl+V 粘贴截图/视频文件）..."></textarea>
+                <div class="sc-custom-actions">
+                    <input type="file" id="in-sc-custom-files" multiple accept="image/*,video/*" style="display: none;">
+                    <button type="button" class="sc-sub-btn" id="btn-sc-pick-files">📁 选择图片/视频</button>
+                    <button type="button" class="sc-sub-btn" id="btn-sc-fill-copy">📋 填入当前作品文案</button>
+                    <span class="sc-picked-info" id="sc-picked-files-info"></span>
+                    <button type="button" class="sc-primary-send-btn" id="btn-sc-send-custom">⚡ 立即生成二维码</button>
+                </div>
+            </div>
+
+            <!-- 核心高对比度大二维码展示区（复刻 shanchuan.win 呼吸光晕 + 260x260 白底静区 + 青蓝激光扫描线） -->
+            <div class="sc-qr-stage">
+                <div class="sc-qr-breath-glow"></div>
+                <div class="sc-qr-white-card" id="sc-qr-white-card">
+                    <div class="sc-qr-svg-box" id="sc-qr-svg-box"></div>
+                    <div class="sc-qr-scanline" id="sc-qr-scanline"></div>
+                </div>
+            </div>
+
+            <div class="sc-scan-guide" id="sc-scan-guide">
+                <span>📱 现在即可用手机相机 / 浏览器 / 微信扫码预览与极速下载</span>
+            </div>
+            <div class="sc-summary-txt" id="sc-qr-summary">准备就绪 · 独立加密通道直连 shanchuan.win</div>
+
+            <!-- 二维码正下方：实时合成 & 多线程云端上传进度条 -->
+            <div class="sc-prog-card" id="sc-prog-card">
+                <div class="sc-prog-row">
+                    <span class="sc-prog-label" id="sc-prog-label">⚡ 正在创建极速传输通道…</span>
+                    <span class="sc-prog-pct" id="sc-prog-pct">0%</span>
+                </div>
+                <div class="sc-prog-track">
+                    <div class="sc-prog-fill" id="sc-prog-fill" style="width: 8%;"></div>
+                </div>
+                <div class="sc-prog-sub" id="sc-prog-sub">无需等待传完，手机现在扫码即可自动接力下载</div>
+            </div>
+
+            <!-- 短链接一键复制与直达打开栏 -->
+            <div class="sc-url-bar">
+                <span class="sc-url-txt" id="sc-qr-url-txt">https://shanchuan.win/</span>
+                <button type="button" class="sc-url-btn" id="btn-sc-copy-url">📋 复制链接</button>
+                <a href="https://shanchuan.win" target="_blank" rel="noopener" class="sc-url-btn sc-url-open" id="btn-sc-open-url">↗ 打开页</a>
+            </div>
+
+            <!-- 底部 72h 倒计时与隐私标识 -->
+            <div class="sc-footer-meta">
+                <span class="sc-ttl-pill">🕒 72 小时后自动销毁 · 剩余 <strong id="sc-qr-countdown">71:59:59</strong></span>
+                <span class="sc-shield-tip">🛡️ 独立密钥隔离，仅扫码者可下载</span>
+            </div>
         </div>
     </div>
 
@@ -3994,10 +4100,10 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
     </div>
 </main>
 
-<script src="logos.js?v=20261209_v66"></script>
-<script src="player.js?v=20261209_v66"></script>
-<script src="danmaku.js?v=20261209_v66"></script>
-<script src="app.js?v=20261209_v66"></script>
+<script src="logos.js?v=20261209_v67"></script>
+<script src="player.js?v=20261209_v67"></script>
+<script src="danmaku.js?v=20261209_v67"></script>
+<script src="app.js?v=20261209_v67"></script>
 <script>
     // 自动迁移旧版 "4K-Laya-8669" / "Laya-1896" 缓存为独立的 [4K 徽标] + [SuSu-1896]
     window.addEventListener('DOMContentLoaded', () => {

@@ -10585,17 +10585,35 @@ window.switchRightTab = function (mode, opts) {
                     window.__drawLiveRoomDynamicCanvas(ctx, outW, outH, scaleFactor, scaleFactor, 0, activeExportFontImg);
                 }
 
-                // 使用 Blob URL 下载，避免超高清大图突破浏览器 base64 长度限制并确保后续视频录制流畅
+                // 使用 Blob URL 下载，或直接回传给闪传极速二维码直传管线
+                let capturedForQrImg = false;
                 await new Promise((resolve) => {
                     outCanvas.toBlob((blob) => {
                         if (!blob) {
+                            if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'img') {
+                                const req = window.__activeQrCaptureReq;
+                                window.__activeQrCaptureReq = null;
+                                req.reject(new Error('截图画布生成为空'));
+                            }
+                            resolve();
+                            return;
+                        }
+                        const dlName = `SuSu_Screenshot_${Date.now()}.png`;
+                        if (typeof window.__saveLastRenderedExportCache === 'function') {
+                            window.__saveLastRenderedExportCache('img', blob, dlName);
+                        }
+                        if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'img') {
+                            capturedForQrImg = true;
+                            const req = window.__activeQrCaptureReq;
+                            window.__activeQrCaptureReq = null;
+                            req.resolve({ blob, fileName: dlName });
                             resolve();
                             return;
                         }
                         const blobUrl = URL.createObjectURL(blob);
                         const link = document.createElement('a');
                         link.style.display = 'none';
-                        link.download = `SuSu_Screenshot_${Date.now()}.png`;
+                        link.download = dlName;
                         link.href = blobUrl;
                         document.body.appendChild(link);
                         link.click();
@@ -10607,12 +10625,20 @@ window.switchRightTab = function (mode, opts) {
                     }, 'image/png', 1.0);
                 });
 
-                window.showToast(isVidMode
-                    ? '✅ 已保存当前视频画面帧与完整 UI 超清截图（无任何白边）！'
-                    : '✅ 超清无白边无圆角截图已保存！');
+                if (!capturedForQrImg) {
+                    window.showToast(isVidMode
+                        ? '✅ 已保存当前视频画面帧与完整 UI 超清截图（无任何白边）！'
+                        : '✅ 超清无白边无圆角截图已保存！');
+                }
             } catch (err) {
                 console.error(err);
-                window.showToast('❌ 截图导出失败，请重试');
+                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'img') {
+                    const req = window.__activeQrCaptureReq;
+                    window.__activeQrCaptureReq = null;
+                    req.reject(err);
+                } else {
+                    window.showToast('❌ 截图导出失败，请重试');
+                }
             } finally {
                 if (typeof window.__restoreLiveExportAfterDone === 'function') {
                     window.__restoreLiveExportAfterDone();
@@ -10648,7 +10674,13 @@ window.switchRightTab = function (mode, opts) {
             const inCustomSecEl = document.getElementById('in-custom-sec');
 
             if (!window.PlayerEngine || !window.PlayerEngine.isVideoMode || !previewVideo) {
-                window.showToast('⚠️ 请先点击「上传截图/视频」上传一段视频素材！');
+                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                    const req = window.__activeQrCaptureReq;
+                    window.__activeQrCaptureReq = null;
+                    req.reject(new Error('请先点击「上传截图/视频」上传一段视频素材！'));
+                } else {
+                    window.showToast('⚠️ 请先点击「上传截图/视频」上传一段视频素材！');
+                }
                 return;
             }
 
@@ -11565,25 +11597,41 @@ window.switchRightTab = function (mode, opts) {
 
                                 const { buffer } = muxer.target;
                                 const blob = new Blob([buffer], { type: 'video/mp4' });
-                                const downloadUrl = URL.createObjectURL(blob);
-                                const link = document.createElement('a');
-                                link.style.display = 'none';
                                 const modeTag = isPort ? 'MobilePort' : (isDyLand ? 'DouyinFullLand' : (isLand ? 'MobileCinema' : 'WebPC'));
-                                link.download = `SuSu_${modeTag}_H264_${TARGET_FPS}fps_${Date.now()}.mp4`;
-                                link.href = downloadUrl;
-                                document.body.appendChild(link);
-                                link.click();
-                                setTimeout(() => {
-                                    if (link.parentNode) link.parentNode.removeChild(link);
-                                    URL.revokeObjectURL(downloadUrl);
-                                }, 800);
+                                const dlName = `SuSu_${modeTag}_H264_${TARGET_FPS}fps_${Date.now()}.mp4`;
+                                if (typeof window.__saveLastRenderedExportCache === 'function') {
+                                    window.__saveLastRenderedExportCache('vid', blob, dlName);
+                                }
+                                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                                    const req = window.__activeQrCaptureReq;
+                                    window.__activeQrCaptureReq = null;
+                                    req.resolve({ blob, fileName: dlName });
+                                } else {
+                                    const downloadUrl = URL.createObjectURL(blob);
+                                    const link = document.createElement('a');
+                                    link.style.display = 'none';
+                                    link.download = dlName;
+                                    link.href = downloadUrl;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    setTimeout(() => {
+                                        if (link.parentNode) link.parentNode.removeChild(link);
+                                        URL.revokeObjectURL(downloadUrl);
+                                    }, 800);
 
-                                const actualSec = Math.max(0.5, encodedFrameCount / TARGET_FPS).toFixed(1);
-                                const audioTag = (encodedAudioChunks.length > 0 && !origMutedState) ? 'H.264+AAC' : (origMutedState ? '静音无音轨' : 'H.264');
-                                window.showToast(`🎉 全设备通用 MP4 (${audioTag} · 恒定${TARGET_FPS}fps · faststart · ${actualSec}s) 导出成功！`);
+                                    const actualSec = Math.max(0.5, encodedFrameCount / TARGET_FPS).toFixed(1);
+                                    const audioTag = (encodedAudioChunks.length > 0 && !origMutedState) ? 'H.264+AAC' : (origMutedState ? '静音无音轨' : 'H.264');
+                                    window.showToast(`🎉 全设备通用 MP4 (${audioTag} · 恒定${TARGET_FPS}fps · faststart · ${actualSec}s) 导出成功！`);
+                                }
                             } catch (encFinalErr) {
                                 console.error('WebCodecs finalize error:', encFinalErr);
-                                window.showToast(`❌ MP4 封装失败：${encFinalErr.message || '请重试'}`);
+                                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                                    const req = window.__activeQrCaptureReq;
+                                    window.__activeQrCaptureReq = null;
+                                    req.reject(encFinalErr);
+                                } else {
+                                    window.showToast(`❌ MP4 封装失败：${encFinalErr.message || '请重试'}`);
+                                }
                             } finally {
                                 window.__isExportRecording = false;
                                 window.__stopActiveExport = null;
@@ -11732,6 +11780,9 @@ window.switchRightTab = function (mode, opts) {
                                 const remain = Math.max(0, recordSeconds - curProgressSec);
                                 const pct = Math.min(99, Math.round((encodedFrameCount / totalFrames) * 100));
                                 btnSaveVid.textContent = `🔴 导出中 ${pct}% (剩 ${remain.toFixed(1)}s · 点击立即保存)`;
+                                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid' && typeof window.__activeQrCaptureReq.onProgress === 'function') {
+                                    window.__activeQrCaptureReq.onProgress(pct, remain);
+                                }
 
                                 if (encodedFrameCount >= totalFrames) {
                                     finalizeWebCodecsExport();
@@ -11924,16 +11975,32 @@ window.switchRightTab = function (mode, opts) {
                     }
 
                     if (chunks.length === 0) {
-                        window.showToast('❌ 录制数据为空，请重试');
+                        if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                            const req = window.__activeQrCaptureReq;
+                            window.__activeQrCaptureReq = null;
+                            req.reject(new Error('录制数据为空，请重试'));
+                        } else {
+                            window.showToast('❌ 录制数据为空，请重试');
+                        }
                         return;
                     }
 
                     const blob = new Blob(chunks, { type: selectedFormat.mime || 'video/mp4' });
+                    const modeTag = isPort ? 'MobilePort' : (isDyLand ? 'DouyinFullLand' : (isLand ? 'MobileCinema' : 'WebPC'));
+                    const dlName = `SuSu_${modeTag}_1080P_30fps_${Date.now()}.${selectedFormat.ext}`;
+                    if (typeof window.__saveLastRenderedExportCache === 'function') {
+                        window.__saveLastRenderedExportCache('vid', blob, dlName);
+                    }
+                    if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                        const req = window.__activeQrCaptureReq;
+                        window.__activeQrCaptureReq = null;
+                        req.resolve({ blob, fileName: dlName });
+                        return;
+                    }
                     const downloadUrl = URL.createObjectURL(blob);
                     const link = document.createElement('a');
                     link.style.display = 'none';
-                    const modeTag = isPort ? 'MobilePort' : (isDyLand ? 'DouyinFullLand' : (isLand ? 'MobileCinema' : 'WebPC'));
-                    link.download = `SuSu_${modeTag}_1080P_30fps_${Date.now()}.${selectedFormat.ext}`;
+                    link.download = dlName;
                     link.href = downloadUrl;
                     document.body.appendChild(link);
                     link.click();
@@ -12001,7 +12068,13 @@ window.switchRightTab = function (mode, opts) {
                 console.error(err);
                 btnSaveVid.textContent = origVidBtnText;
                 btnSaveVid.disabled = false;
-                window.showToast(`❌ 视频导出失败：${err.message || '请重试'}`);
+                if (window.__activeQrCaptureReq && window.__activeQrCaptureReq.mode === 'vid') {
+                    const req = window.__activeQrCaptureReq;
+                    window.__activeQrCaptureReq = null;
+                    req.reject(err);
+                } else {
+                    window.showToast(`❌ 视频导出失败：${err.message || '请重试'}`);
+                }
             }
         });
     }
@@ -20676,4 +20749,1771 @@ window.switchRightTab = function (mode, opts) {
             }
         }, true);
     })();
+
+    /* ==========================================================================
+       ★ V67: 闪传 (https://shanchuan.win) 0.2s 秒出大图二维码 + 多线程云端直传桥接引擎
+       支持：高清截图秒出码、1080P 超清视频边合成边出码 (含免重录成品缓存复用)、文字与多文件粘贴快传
+       ========================================================================== */
+    (function initShanchuanFastQrBridge() {
+        var qrcodegen;
+((qrcodegen2) => {
+  const _QrCode = class _QrCode {
+    /*-- Constructor (low level) and fields --*/
+    // Creates a new QR Code with the given version number,
+    // error correction level, data codeword bytes, and mask number.
+    // This is a low-level API that most users should not use directly.
+    // A mid-level API is the encodeSegments() function.
+    constructor(version, errorCorrectionLevel, dataCodewords, msk) {
+      this.version = version;
+      this.errorCorrectionLevel = errorCorrectionLevel;
+      // The modules of this QR Code (false = light, true = dark).
+      // Immutable after constructor finishes. Accessed through getModule().
+      this.modules = [];
+      // Indicates function modules that are not subjected to masking. Discarded when constructor finishes.
+      this.isFunction = [];
+      if (version < _QrCode.MIN_VERSION || version > _QrCode.MAX_VERSION)
+        throw new RangeError("Version value out of range");
+      if (msk < -1 || msk > 7)
+        throw new RangeError("Mask value out of range");
+      this.size = version * 4 + 17;
+      let row = [];
+      for (let i = 0; i < this.size; i++)
+        row.push(false);
+      for (let i = 0; i < this.size; i++) {
+        this.modules.push(row.slice());
+        this.isFunction.push(row.slice());
+      }
+      this.drawFunctionPatterns();
+      const allCodewords = this.addEccAndInterleave(dataCodewords);
+      this.drawCodewords(allCodewords);
+      if (msk == -1) {
+        let minPenalty = 1e9;
+        for (let i = 0; i < 8; i++) {
+          this.applyMask(i);
+          this.drawFormatBits(i);
+          const penalty = this.getPenaltyScore();
+          if (penalty < minPenalty) {
+            msk = i;
+            minPenalty = penalty;
+          }
+          this.applyMask(i);
+        }
+      }
+      assert(0 <= msk && msk <= 7);
+      this.mask = msk;
+      this.applyMask(msk);
+      this.drawFormatBits(msk);
+      this.isFunction = [];
+    }
+    /*-- Static factory functions (high level) --*/
+    // Returns a QR Code representing the given Unicode text string at the given error correction level.
+    // As a conservative upper bound, this function is guaranteed to succeed for strings that have 738 or fewer
+    // Unicode code points (not UTF-16 code units) if the low error correction level is used. The smallest possible
+    // QR Code version is automatically chosen for the output. The ECC level of the result may be higher than the
+    // ecl argument if it can be done without increasing the version.
+    static encodeText(text, ecl) {
+      const segs = qrcodegen2.QrSegment.makeSegments(text);
+      return _QrCode.encodeSegments(segs, ecl);
+    }
+    // Returns a QR Code representing the given binary data at the given error correction level.
+    // This function always encodes using the binary segment mode, not any text mode. The maximum number of
+    // bytes allowed is 2953. The smallest possible QR Code version is automatically chosen for the output.
+    // The ECC level of the result may be higher than the ecl argument if it can be done without increasing the version.
+    static encodeBinary(data, ecl) {
+      const seg = qrcodegen2.QrSegment.makeBytes(data);
+      return _QrCode.encodeSegments([seg], ecl);
+    }
+    /*-- Static factory functions (mid level) --*/
+    // Returns a QR Code representing the given segments with the given encoding parameters.
+    // The smallest possible QR Code version within the given range is automatically
+    // chosen for the output. Iff boostEcl is true, then the ECC level of the result
+    // may be higher than the ecl argument if it can be done without increasing the
+    // version. The mask number is either between 0 to 7 (inclusive) to force that
+    // mask, or -1 to automatically choose an appropriate mask (which may be slow).
+    // This function allows the user to create a custom sequence of segments that switches
+    // between modes (such as alphanumeric and byte) to encode text in less space.
+    // This is a mid-level API; the high-level API is encodeText() and encodeBinary().
+    static encodeSegments(segs, ecl, minVersion = 1, maxVersion = 40, mask = -1, boostEcl = true) {
+      if (!(_QrCode.MIN_VERSION <= minVersion && minVersion <= maxVersion && maxVersion <= _QrCode.MAX_VERSION) || mask < -1 || mask > 7)
+        throw new RangeError("Invalid value");
+      let version;
+      let dataUsedBits;
+      for (version = minVersion; ; version++) {
+        const dataCapacityBits2 = _QrCode.getNumDataCodewords(version, ecl) * 8;
+        const usedBits = QrSegment.getTotalBits(segs, version);
+        if (usedBits <= dataCapacityBits2) {
+          dataUsedBits = usedBits;
+          break;
+        }
+        if (version >= maxVersion)
+          throw new RangeError("Data too long");
+      }
+      for (const newEcl of [_QrCode.Ecc.MEDIUM, _QrCode.Ecc.QUARTILE, _QrCode.Ecc.HIGH]) {
+        if (boostEcl && dataUsedBits <= _QrCode.getNumDataCodewords(version, newEcl) * 8)
+          ecl = newEcl;
+      }
+      let bb = [];
+      for (const seg of segs) {
+        appendBits(seg.mode.modeBits, 4, bb);
+        appendBits(seg.numChars, seg.mode.numCharCountBits(version), bb);
+        for (const b of seg.getData())
+          bb.push(b);
+      }
+      assert(bb.length == dataUsedBits);
+      const dataCapacityBits = _QrCode.getNumDataCodewords(version, ecl) * 8;
+      assert(bb.length <= dataCapacityBits);
+      appendBits(0, Math.min(4, dataCapacityBits - bb.length), bb);
+      appendBits(0, (8 - bb.length % 8) % 8, bb);
+      assert(bb.length % 8 == 0);
+      for (let padByte = 236; bb.length < dataCapacityBits; padByte ^= 236 ^ 17)
+        appendBits(padByte, 8, bb);
+      let dataCodewords = [];
+      while (dataCodewords.length * 8 < bb.length)
+        dataCodewords.push(0);
+      bb.forEach((b, i) => dataCodewords[i >>> 3] |= b << 7 - (i & 7));
+      return new _QrCode(version, ecl, dataCodewords, mask);
+    }
+    /*-- Accessor methods --*/
+    // Returns the color of the module (pixel) at the given coordinates, which is false
+    // for light or true for dark. The top left corner has the coordinates (x=0, y=0).
+    // If the given coordinates are out of bounds, then false (light) is returned.
+    getModule(x, y) {
+      return 0 <= x && x < this.size && 0 <= y && y < this.size && this.modules[y][x];
+    }
+    // Modified to expose modules for easy access
+    getModules() {
+      return this.modules;
+    }
+    /*-- Private helper methods for constructor: Drawing function modules --*/
+    // Reads this object's version field, and draws and marks all function modules.
+    drawFunctionPatterns() {
+      for (let i = 0; i < this.size; i++) {
+        this.setFunctionModule(6, i, i % 2 == 0);
+        this.setFunctionModule(i, 6, i % 2 == 0);
+      }
+      this.drawFinderPattern(3, 3);
+      this.drawFinderPattern(this.size - 4, 3);
+      this.drawFinderPattern(3, this.size - 4);
+      const alignPatPos = this.getAlignmentPatternPositions();
+      const numAlign = alignPatPos.length;
+      for (let i = 0; i < numAlign; i++) {
+        for (let j = 0; j < numAlign; j++) {
+          if (!(i == 0 && j == 0 || i == 0 && j == numAlign - 1 || i == numAlign - 1 && j == 0))
+            this.drawAlignmentPattern(alignPatPos[i], alignPatPos[j]);
+        }
+      }
+      this.drawFormatBits(0);
+      this.drawVersion();
+    }
+    // Draws two copies of the format bits (with its own error correction code)
+    // based on the given mask and this object's error correction level field.
+    drawFormatBits(mask) {
+      const data = this.errorCorrectionLevel.formatBits << 3 | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++)
+        rem = rem << 1 ^ (rem >>> 9) * 1335;
+      const bits = (data << 10 | rem) ^ 21522;
+      assert(bits >>> 15 == 0);
+      for (let i = 0; i <= 5; i++)
+        this.setFunctionModule(8, i, getBit(bits, i));
+      this.setFunctionModule(8, 7, getBit(bits, 6));
+      this.setFunctionModule(8, 8, getBit(bits, 7));
+      this.setFunctionModule(7, 8, getBit(bits, 8));
+      for (let i = 9; i < 15; i++)
+        this.setFunctionModule(14 - i, 8, getBit(bits, i));
+      for (let i = 0; i < 8; i++)
+        this.setFunctionModule(this.size - 1 - i, 8, getBit(bits, i));
+      for (let i = 8; i < 15; i++)
+        this.setFunctionModule(8, this.size - 15 + i, getBit(bits, i));
+      this.setFunctionModule(8, this.size - 8, true);
+    }
+    // Draws two copies of the version bits (with its own error correction code),
+    // based on this object's version field, iff 7 <= version <= 40.
+    drawVersion() {
+      if (this.version < 7)
+        return;
+      let rem = this.version;
+      for (let i = 0; i < 12; i++)
+        rem = rem << 1 ^ (rem >>> 11) * 7973;
+      const bits = this.version << 12 | rem;
+      assert(bits >>> 18 == 0);
+      for (let i = 0; i < 18; i++) {
+        const color = getBit(bits, i);
+        const a = this.size - 11 + i % 3;
+        const b = Math.floor(i / 3);
+        this.setFunctionModule(a, b, color);
+        this.setFunctionModule(b, a, color);
+      }
+    }
+    // Draws a 9*9 finder pattern including the border separator,
+    // with the center module at (x, y). Modules can be out of bounds.
+    drawFinderPattern(x, y) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          const xx = x + dx;
+          const yy = y + dy;
+          if (0 <= xx && xx < this.size && 0 <= yy && yy < this.size)
+            this.setFunctionModule(xx, yy, dist != 2 && dist != 4);
+        }
+      }
+    }
+    // Draws a 5*5 alignment pattern, with the center module
+    // at (x, y). All modules must be in bounds.
+    drawAlignmentPattern(x, y) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++)
+          this.setFunctionModule(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 1);
+      }
+    }
+    // Sets the color of a module and marks it as a function module.
+    // Only used by the constructor. Coordinates must be in bounds.
+    setFunctionModule(x, y, isDark) {
+      this.modules[y][x] = isDark;
+      this.isFunction[y][x] = true;
+    }
+    /*-- Private helper methods for constructor: Codewords and masking --*/
+    // Returns a new byte string representing the given data with the appropriate error correction
+    // codewords appended to it, based on this object's version and error correction level.
+    addEccAndInterleave(data) {
+      const ver = this.version;
+      const ecl = this.errorCorrectionLevel;
+      if (data.length != _QrCode.getNumDataCodewords(ver, ecl))
+        throw new RangeError("Invalid argument");
+      const numBlocks = _QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+      const blockEccLen = _QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver];
+      const rawCodewords = Math.floor(_QrCode.getNumRawDataModules(ver) / 8);
+      const numShortBlocks = numBlocks - rawCodewords % numBlocks;
+      const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+      let blocks = [];
+      const rsDiv = _QrCode.reedSolomonComputeDivisor(blockEccLen);
+      for (let i = 0, k = 0; i < numBlocks; i++) {
+        let dat = data.slice(k, k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
+        k += dat.length;
+        const ecc = _QrCode.reedSolomonComputeRemainder(dat, rsDiv);
+        if (i < numShortBlocks)
+          dat.push(0);
+        blocks.push(dat.concat(ecc));
+      }
+      let result = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        blocks.forEach((block, j) => {
+          if (i != shortBlockLen - blockEccLen || j >= numShortBlocks)
+            result.push(block[i]);
+        });
+      }
+      assert(result.length == rawCodewords);
+      return result;
+    }
+    // Draws the given sequence of 8-bit codewords (data and error correction) onto the entire
+    // data area of this QR Code. Function modules need to be marked off before this is called.
+    drawCodewords(data) {
+      if (data.length != Math.floor(_QrCode.getNumRawDataModules(this.version) / 8))
+        throw new RangeError("Invalid argument");
+      let i = 0;
+      for (let right = this.size - 1; right >= 1; right -= 2) {
+        if (right == 6)
+          right = 5;
+        for (let vert = 0; vert < this.size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = (right + 1 & 2) == 0;
+            const y = upward ? this.size - 1 - vert : vert;
+            if (!this.isFunction[y][x] && i < data.length * 8) {
+              this.modules[y][x] = getBit(data[i >>> 3], 7 - (i & 7));
+              i++;
+            }
+          }
+        }
+      }
+      assert(i == data.length * 8);
+    }
+    // XORs the codeword modules in this QR Code with the given mask pattern.
+    // The function modules must be marked and the codeword bits must be drawn
+    // before masking. Due to the arithmetic of XOR, calling applyMask() with
+    // the same mask value a second time will undo the mask. A final well-formed
+    // QR Code needs exactly one (not zero, two, etc.) mask applied.
+    applyMask(mask) {
+      if (mask < 0 || mask > 7)
+        throw new RangeError("Mask value out of range");
+      for (let y = 0; y < this.size; y++) {
+        for (let x = 0; x < this.size; x++) {
+          let invert;
+          switch (mask) {
+            case 0:
+              invert = (x + y) % 2 == 0;
+              break;
+            case 1:
+              invert = y % 2 == 0;
+              break;
+            case 2:
+              invert = x % 3 == 0;
+              break;
+            case 3:
+              invert = (x + y) % 3 == 0;
+              break;
+            case 4:
+              invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 == 0;
+              break;
+            case 5:
+              invert = x * y % 2 + x * y % 3 == 0;
+              break;
+            case 6:
+              invert = (x * y % 2 + x * y % 3) % 2 == 0;
+              break;
+            case 7:
+              invert = ((x + y) % 2 + x * y % 3) % 2 == 0;
+              break;
+            default:
+              throw new Error("Unreachable");
+          }
+          if (!this.isFunction[y][x] && invert)
+            this.modules[y][x] = !this.modules[y][x];
+        }
+      }
+    }
+    // Calculates and returns the penalty score based on state of this QR Code's current modules.
+    // This is used by the automatic mask choice algorithm to find the mask pattern that yields the lowest score.
+    getPenaltyScore() {
+      let result = 0;
+      for (let y = 0; y < this.size; y++) {
+        let runColor = false;
+        let runX = 0;
+        let runHistory = [0, 0, 0, 0, 0, 0, 0];
+        for (let x = 0; x < this.size; x++) {
+          if (this.modules[y][x] == runColor) {
+            runX++;
+            if (runX == 5)
+              result += _QrCode.PENALTY_N1;
+            else if (runX > 5)
+              result++;
+          } else {
+            this.finderPenaltyAddHistory(runX, runHistory);
+            if (!runColor)
+              result += this.finderPenaltyCountPatterns(runHistory) * _QrCode.PENALTY_N3;
+            runColor = this.modules[y][x];
+            runX = 1;
+          }
+        }
+        result += this.finderPenaltyTerminateAndCount(runColor, runX, runHistory) * _QrCode.PENALTY_N3;
+      }
+      for (let x = 0; x < this.size; x++) {
+        let runColor = false;
+        let runY = 0;
+        let runHistory = [0, 0, 0, 0, 0, 0, 0];
+        for (let y = 0; y < this.size; y++) {
+          if (this.modules[y][x] == runColor) {
+            runY++;
+            if (runY == 5)
+              result += _QrCode.PENALTY_N1;
+            else if (runY > 5)
+              result++;
+          } else {
+            this.finderPenaltyAddHistory(runY, runHistory);
+            if (!runColor)
+              result += this.finderPenaltyCountPatterns(runHistory) * _QrCode.PENALTY_N3;
+            runColor = this.modules[y][x];
+            runY = 1;
+          }
+        }
+        result += this.finderPenaltyTerminateAndCount(runColor, runY, runHistory) * _QrCode.PENALTY_N3;
+      }
+      for (let y = 0; y < this.size - 1; y++) {
+        for (let x = 0; x < this.size - 1; x++) {
+          const color = this.modules[y][x];
+          if (color == this.modules[y][x + 1] && color == this.modules[y + 1][x] && color == this.modules[y + 1][x + 1])
+            result += _QrCode.PENALTY_N2;
+        }
+      }
+      let dark = 0;
+      for (const row of this.modules)
+        dark = row.reduce((sum, color) => sum + (color ? 1 : 0), dark);
+      const total = this.size * this.size;
+      const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+      assert(0 <= k && k <= 9);
+      result += k * _QrCode.PENALTY_N4;
+      assert(0 <= result && result <= 2568888);
+      return result;
+    }
+    /*-- Private helper functions --*/
+    // Returns an ascending list of positions of alignment patterns for this version number.
+    // Each position is in the range [0,177), and are used on both the x and y axes.
+    // This could be implemented as lookup table of 40 variable-length lists of integers.
+    getAlignmentPatternPositions() {
+      if (this.version == 1)
+        return [];
+      else {
+        const numAlign = Math.floor(this.version / 7) + 2;
+        const step = this.version == 32 ? 26 : Math.ceil((this.version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+        let result = [6];
+        for (let pos = this.size - 7; result.length < numAlign; pos -= step)
+          result.splice(1, 0, pos);
+        return result;
+      }
+    }
+    // Returns the number of data bits that can be stored in a QR Code of the given version number, after
+    // all function modules are excluded. This includes remainder bits, so it might not be a multiple of 8.
+    // The result is in the range [208, 29648]. This could be implemented as a 40-entry lookup table.
+    static getNumRawDataModules(ver) {
+      if (ver < _QrCode.MIN_VERSION || ver > _QrCode.MAX_VERSION)
+        throw new RangeError("Version number out of range");
+      let result = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) {
+        const numAlign = Math.floor(ver / 7) + 2;
+        result -= (25 * numAlign - 10) * numAlign - 55;
+        if (ver >= 7)
+          result -= 36;
+      }
+      assert(208 <= result && result <= 29648);
+      return result;
+    }
+    // Returns the number of 8-bit data (i.e. not error correction) codewords contained in any
+    // QR Code of the given version number and error correction level, with remainder bits discarded.
+    // This stateless pure function could be implemented as a (40*4)-cell lookup table.
+    static getNumDataCodewords(ver, ecl) {
+      return Math.floor(_QrCode.getNumRawDataModules(ver) / 8) - _QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver] * _QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+    }
+    // Returns a Reed-Solomon ECC generator polynomial for the given degree. This could be
+    // implemented as a lookup table over all possible parameter values, instead of as an algorithm.
+    static reedSolomonComputeDivisor(degree) {
+      if (degree < 1 || degree > 255)
+        throw new RangeError("Degree out of range");
+      let result = [];
+      for (let i = 0; i < degree - 1; i++)
+        result.push(0);
+      result.push(1);
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < result.length; j++) {
+          result[j] = _QrCode.reedSolomonMultiply(result[j], root);
+          if (j + 1 < result.length)
+            result[j] ^= result[j + 1];
+        }
+        root = _QrCode.reedSolomonMultiply(root, 2);
+      }
+      return result;
+    }
+    // Returns the Reed-Solomon error correction codeword for the given data and divisor polynomials.
+    static reedSolomonComputeRemainder(data, divisor) {
+      let result = divisor.map((_) => 0);
+      for (const b of data) {
+        const factor = b ^ result.shift();
+        result.push(0);
+        divisor.forEach((coef, i) => result[i] ^= _QrCode.reedSolomonMultiply(coef, factor));
+      }
+      return result;
+    }
+    // Returns the product of the two given field elements modulo GF(2^8/0x11D). The arguments and result
+    // are unsigned 8-bit integers. This could be implemented as a lookup table of 256*256 entries of uint8.
+    static reedSolomonMultiply(x, y) {
+      if (x >>> 8 != 0 || y >>> 8 != 0)
+        throw new RangeError("Byte out of range");
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = z << 1 ^ (z >>> 7) * 285;
+        z ^= (y >>> i & 1) * x;
+      }
+      assert(z >>> 8 == 0);
+      return z;
+    }
+    // Can only be called immediately after a light run is added, and
+    // returns either 0, 1, or 2. A helper function for getPenaltyScore().
+    finderPenaltyCountPatterns(runHistory) {
+      const n = runHistory[1];
+      assert(n <= this.size * 3);
+      const core = n > 0 && runHistory[2] == n && runHistory[3] == n * 3 && runHistory[4] == n && runHistory[5] == n;
+      return (core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0) + (core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0);
+    }
+    // Must be called at the end of a line (row or column) of modules. A helper function for getPenaltyScore().
+    finderPenaltyTerminateAndCount(currentRunColor, currentRunLength, runHistory) {
+      if (currentRunColor) {
+        this.finderPenaltyAddHistory(currentRunLength, runHistory);
+        currentRunLength = 0;
+      }
+      currentRunLength += this.size;
+      this.finderPenaltyAddHistory(currentRunLength, runHistory);
+      return this.finderPenaltyCountPatterns(runHistory);
+    }
+    // Pushes the given value to the front and drops the last value. A helper function for getPenaltyScore().
+    finderPenaltyAddHistory(currentRunLength, runHistory) {
+      if (runHistory[0] == 0)
+        currentRunLength += this.size;
+      runHistory.pop();
+      runHistory.unshift(currentRunLength);
+    }
+  };
+  /*-- Constants and tables --*/
+  // The minimum version number supported in the QR Code Model 2 standard.
+  _QrCode.MIN_VERSION = 1;
+  // The maximum version number supported in the QR Code Model 2 standard.
+  _QrCode.MAX_VERSION = 40;
+  // For use in getPenaltyScore(), when evaluating which mask is best.
+  _QrCode.PENALTY_N1 = 3;
+  _QrCode.PENALTY_N2 = 3;
+  _QrCode.PENALTY_N3 = 40;
+  _QrCode.PENALTY_N4 = 10;
+  _QrCode.ECC_CODEWORDS_PER_BLOCK = [
+    // Version: (note that index 0 is for padding, and is set to an illegal value)
+    //0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    // Low
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    // Medium
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    // Quartile
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+    // High
+  ];
+  _QrCode.NUM_ERROR_CORRECTION_BLOCKS = [
+    // Version: (note that index 0 is for padding, and is set to an illegal value)
+    //0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    // Low
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    // Medium
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    // Quartile
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+    // High
+  ];
+  let QrCode = _QrCode;
+  qrcodegen2.QrCode = _QrCode;
+  function appendBits(val, len, bb) {
+    if (len < 0 || len > 31 || val >>> len != 0)
+      throw new RangeError("Value out of range");
+    for (let i = len - 1; i >= 0; i--)
+      bb.push(val >>> i & 1);
+  }
+  function getBit(x, i) {
+    return (x >>> i & 1) != 0;
+  }
+  function assert(cond) {
+    if (!cond)
+      throw new Error("Assertion error");
+  }
+  const _QrSegment = class _QrSegment {
+    /*-- Constructor (low level) and fields --*/
+    // Creates a new QR Code segment with the given attributes and data.
+    // The character count (numChars) must agree with the mode and the bit buffer length,
+    // but the constraint isn't checked. The given bit buffer is cloned and stored.
+    constructor(mode, numChars, bitData) {
+      this.mode = mode;
+      this.numChars = numChars;
+      this.bitData = bitData;
+      if (numChars < 0)
+        throw new RangeError("Invalid argument");
+      this.bitData = bitData.slice();
+    }
+    /*-- Static factory functions (mid level) --*/
+    // Returns a segment representing the given binary data encoded in
+    // byte mode. All input byte arrays are acceptable. Any text string
+    // can be converted to UTF-8 bytes and encoded as a byte mode segment.
+    static makeBytes(data) {
+      let bb = [];
+      for (const b of data)
+        appendBits(b, 8, bb);
+      return new _QrSegment(_QrSegment.Mode.BYTE, data.length, bb);
+    }
+    // Returns a segment representing the given string of decimal digits encoded in numeric mode.
+    static makeNumeric(digits) {
+      if (!_QrSegment.isNumeric(digits))
+        throw new RangeError("String contains non-numeric characters");
+      let bb = [];
+      for (let i = 0; i < digits.length; ) {
+        const n = Math.min(digits.length - i, 3);
+        appendBits(parseInt(digits.substring(i, i + n), 10), n * 3 + 1, bb);
+        i += n;
+      }
+      return new _QrSegment(_QrSegment.Mode.NUMERIC, digits.length, bb);
+    }
+    // Returns a segment representing the given text string encoded in alphanumeric mode.
+    // The characters allowed are: 0 to 9, A to Z (uppercase only), space,
+    // dollar, percent, asterisk, plus, hyphen, period, slash, colon.
+    static makeAlphanumeric(text) {
+      if (!_QrSegment.isAlphanumeric(text))
+        throw new RangeError("String contains unencodable characters in alphanumeric mode");
+      let bb = [];
+      let i;
+      for (i = 0; i + 2 <= text.length; i += 2) {
+        let temp = _QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)) * 45;
+        temp += _QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i + 1));
+        appendBits(temp, 11, bb);
+      }
+      if (i < text.length)
+        appendBits(_QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)), 6, bb);
+      return new _QrSegment(_QrSegment.Mode.ALPHANUMERIC, text.length, bb);
+    }
+    // Returns a new mutable list of zero or more segments to represent the given Unicode text string.
+    // The result may use various segment modes and switch modes to optimize the length of the bit stream.
+    static makeSegments(text) {
+      if (text == "")
+        return [];
+      else if (_QrSegment.isNumeric(text))
+        return [_QrSegment.makeNumeric(text)];
+      else if (_QrSegment.isAlphanumeric(text))
+        return [_QrSegment.makeAlphanumeric(text)];
+      else
+        return [_QrSegment.makeBytes(_QrSegment.toUtf8ByteArray(text))];
+    }
+    // Returns a segment representing an Extended Channel Interpretation
+    // (ECI) designator with the given assignment value.
+    static makeEci(assignVal) {
+      let bb = [];
+      if (assignVal < 0)
+        throw new RangeError("ECI assignment value out of range");
+      else if (assignVal < 1 << 7)
+        appendBits(assignVal, 8, bb);
+      else if (assignVal < 1 << 14) {
+        appendBits(2, 2, bb);
+        appendBits(assignVal, 14, bb);
+      } else if (assignVal < 1e6) {
+        appendBits(6, 3, bb);
+        appendBits(assignVal, 21, bb);
+      } else
+        throw new RangeError("ECI assignment value out of range");
+      return new _QrSegment(_QrSegment.Mode.ECI, 0, bb);
+    }
+    // Tests whether the given string can be encoded as a segment in numeric mode.
+    // A string is encodable iff each character is in the range 0 to 9.
+    static isNumeric(text) {
+      return _QrSegment.NUMERIC_REGEX.test(text);
+    }
+    // Tests whether the given string can be encoded as a segment in alphanumeric mode.
+    // A string is encodable iff each character is in the following set: 0 to 9, A to Z
+    // (uppercase only), space, dollar, percent, asterisk, plus, hyphen, period, slash, colon.
+    static isAlphanumeric(text) {
+      return _QrSegment.ALPHANUMERIC_REGEX.test(text);
+    }
+    /*-- Methods --*/
+    // Returns a new copy of the data bits of this segment.
+    getData() {
+      return this.bitData.slice();
+    }
+    // (Package-private) Calculates and returns the number of bits needed to encode the given segments at
+    // the given version. The result is infinity if a segment has too many characters to fit its length field.
+    static getTotalBits(segs, version) {
+      let result = 0;
+      for (const seg of segs) {
+        const ccbits = seg.mode.numCharCountBits(version);
+        if (seg.numChars >= 1 << ccbits)
+          return Infinity;
+        result += 4 + ccbits + seg.bitData.length;
+      }
+      return result;
+    }
+    // Returns a new array of bytes representing the given string encoded in UTF-8.
+    static toUtf8ByteArray(str) {
+      str = encodeURI(str);
+      let result = [];
+      for (let i = 0; i < str.length; i++) {
+        if (str.charAt(i) != "%")
+          result.push(str.charCodeAt(i));
+        else {
+          result.push(parseInt(str.substring(i + 1, i + 3), 16));
+          i += 2;
+        }
+      }
+      return result;
+    }
+  };
+  /*-- Constants --*/
+  // Describes precisely all strings that are encodable in numeric mode.
+  _QrSegment.NUMERIC_REGEX = /^[0-9]*$/;
+  // Describes precisely all strings that are encodable in alphanumeric mode.
+  _QrSegment.ALPHANUMERIC_REGEX = /^[A-Z0-9 $%*+.\/:-]*$/;
+  // The set of all legal characters in alphanumeric mode,
+  // where each character value maps to the index in the string.
+  _QrSegment.ALPHANUMERIC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+  let QrSegment = _QrSegment;
+  qrcodegen2.QrSegment = _QrSegment;
+})(qrcodegen || (qrcodegen = {}));
+((qrcodegen2) => {
+  let QrCode;
+  ((QrCode2) => {
+    const _Ecc = class _Ecc {
+      // The QR Code can tolerate about 30% erroneous codewords
+      /*-- Constructor and fields --*/
+      constructor(ordinal, formatBits) {
+        this.ordinal = ordinal;
+        this.formatBits = formatBits;
+      }
+    };
+    /*-- Constants --*/
+    _Ecc.LOW = new _Ecc(0, 1);
+    // The QR Code can tolerate about  7% erroneous codewords
+    _Ecc.MEDIUM = new _Ecc(1, 0);
+    // The QR Code can tolerate about 15% erroneous codewords
+    _Ecc.QUARTILE = new _Ecc(2, 3);
+    // The QR Code can tolerate about 25% erroneous codewords
+    _Ecc.HIGH = new _Ecc(3, 2);
+    let Ecc = _Ecc;
+    QrCode2.Ecc = _Ecc;
+  })(QrCode = qrcodegen2.QrCode || (qrcodegen2.QrCode = {}));
+})(qrcodegen || (qrcodegen = {}));
+((qrcodegen2) => {
+  let QrSegment;
+  ((QrSegment2) => {
+    const _Mode = class _Mode {
+      /*-- Constructor and fields --*/
+      constructor(modeBits, numBitsCharCount) {
+        this.modeBits = modeBits;
+        this.numBitsCharCount = numBitsCharCount;
+      }
+      /*-- Method --*/
+      // (Package-private) Returns the bit width of the character count field for a segment in
+      // this mode in a QR Code at the given version number. The result is in the range [0, 16].
+      numCharCountBits(ver) {
+        return this.numBitsCharCount[Math.floor((ver + 7) / 17)];
+      }
+    };
+    /*-- Constants --*/
+    _Mode.NUMERIC = new _Mode(1, [10, 12, 14]);
+    _Mode.ALPHANUMERIC = new _Mode(2, [9, 11, 13]);
+    _Mode.BYTE = new _Mode(4, [8, 16, 16]);
+    _Mode.KANJI = new _Mode(8, [8, 10, 12]);
+    _Mode.ECI = new _Mode(7, [0, 0, 0]);
+    let Mode = _Mode;
+    QrSegment2.Mode = _Mode;
+  })(QrSegment = qrcodegen2.QrSegment || (qrcodegen2.QrSegment = {}));
+})(qrcodegen || (qrcodegen = {}));
+var qrcodegen_default = qrcodegen;
+        function generatePath(modules, margin = 0) {
+  const ops = [];
+  modules.forEach(function(row, y) {
+    let start = null;
+    row.forEach(function(cell, x) {
+      if (!cell && start !== null) {
+        ops.push(
+          `M${start + margin} ${y + margin}h${x - start}v1H${start + margin}z`
+        );
+        start = null;
+        return;
+      }
+      if (x === row.length - 1) {
+        if (!cell) {
+          return;
+        }
+        if (start === null) {
+          ops.push(`M${x + margin},${y + margin} h1v1H${x + margin}z`);
+        } else {
+          ops.push(
+            `M${start + margin},${y + margin} h${x + 1 - start}v1H${start + margin}z`
+          );
+        }
+        return;
+      }
+      if (cell && start === null) {
+        start = x;
+      }
+    });
+  });
+  return ops.join("");
+}
+
+        function renderShanchuanQrSvg(url, size = 248) {
+            const qr = qrcodegen_default.QrCode.encodeText(
+                String(url || 'https://shanchuan.win'),
+                qrcodegen_default.QrCode.Ecc.HIGH
+            );
+            const cells = qr.getModules();
+            const margin = 1;
+            const numCells = cells.length + margin * 2;
+            const fgPath = generatePath(cells, margin);
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + numCells + ' ' + numCells + '" width="' + size + '" height="' + size + '" shape-rendering="crispEdges">'
+                + '<path fill="#FFFFFF" d="M0,0 h' + numCells + 'v' + numCells + 'H0z"/>'
+                + '<path fill="#050811" d="' + fgPath + '"/>'
+                + '</svg>';
+        }
+        window.renderShanchuanQrSvg = renderShanchuanQrSvg;
+
+        const SC_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const SC_CHUNK_THRESHOLD = Math.floor(3.8 * 1024 * 1024); // > 3.8MB 自动启用 3.5MB 并发分片流式上传
+        const SC_CHUNK_SIZE = Math.floor(3.5 * 1024 * 1024);      // 3.5MB/片，兼顾 R2 直传与 Vercel 4.5MB 兜底通道
+        const SC_PARALLEL_CONCURRENCY = 6;
+
+        function getShanchuanBaseUrl() {
+            return String(window.__SHANCHUAN_BASE_URL || 'https://shanchuan.win').replace(/\/+$/, '');
+        }
+
+        function makeScTransferId() {
+            const arr = new Uint8Array(6);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(arr);
+            } else {
+                for (let i = 0; i < 6; i++) arr[i] = Math.floor(Math.random() * 256);
+            }
+            let out = '';
+            for (let i = 0; i < 6; i++) out += SC_ID_ALPHABET[arr[i] % SC_ID_ALPHABET.length];
+            return out;
+        }
+
+        function makeScItemId() {
+            const arr = new Uint8Array(6);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(arr);
+            } else {
+                for (let i = 0; i < 6; i++) arr[i] = Math.floor(Math.random() * 256);
+            }
+            return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function formatScBytes(bytes) {
+            const b = Math.max(0, Number(bytes) || 0);
+            if (b < 1024) return b + ' B';
+            if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+            return (b / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function formatScCountdown(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        // ★ 智能免重录成品缓存：用户刚点过保存截图/录屏导出后，只要未改动页面配置或剪辑区间，点二维码 0 秒免重录直传！
+        let __exportMutationVersion = 1;
+        const bumpExportMutation = () => { __exportMutationVersion++; };
+        document.addEventListener('input', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#shanchuan-qr-modal')) return;
+            bumpExportMutation();
+        }, true);
+        document.addEventListener('change', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#shanchuan-qr-modal')) return;
+            bumpExportMutation();
+        }, true);
+        const mediaUpEl = document.getElementById('media-uploader');
+        if (mediaUpEl) mediaUpEl.addEventListener('change', bumpExportMutation);
+
+        function computeCurrentExportStateSig(kind) {
+            const rt = document.getElementById('render-target');
+            const pv = document.getElementById('preview-video');
+            const trim = (window.PlayerEngine && window.PlayerEngine.getTrimRange)
+                ? window.PlayerEngine.getTrimRange()
+                : { start: 0, end: 0, duration: 0 };
+            const recSel = document.getElementById('sel-record-sec')?.value || '5';
+            const recCus = document.getElementById('in-custom-sec')?.value || '10';
+            const vidTimeBucket = kind === 'img' && pv ? Math.round((pv.currentTime || 0) * 10) : 0;
+            const mutedFlag = (window.PlayerEngine && window.PlayerEngine.isUserMuted) ? window.PlayerEngine.isUserMuted() : false;
+            const volVal = (window.PlayerEngine && window.PlayerEngine.getVolume) ? window.PlayerEngine.getVolume() : 1;
+            return [
+                kind,
+                __exportMutationVersion,
+                rt ? rt.className : '',
+                pv ? pv.src : '',
+                vidTimeBucket,
+                kind === 'vid' ? [trim.start, trim.end, recSel, recCus, mutedFlag, volVal, pv ? pv.playbackRate : 1].join(':') : ''
+            ].join('|');
+        }
+
+        const __renderedBlobCache = { img: null, vid: null };
+        window.__saveLastRenderedExportCache = function (kind, blob, fileName) {
+            if (!blob || (kind !== 'img' && kind !== 'vid')) return;
+            __renderedBlobCache[kind] = {
+                sig: computeCurrentExportStateSig(kind),
+                blob,
+                fileName,
+                savedAt: Date.now()
+            };
+        };
+
+        function getReusableExportCache(kind) {
+            const entry = __renderedBlobCache[kind];
+            if (!entry || !entry.blob) return null;
+            if (entry.sig !== computeCurrentExportStateSig(kind)) return null;
+            // 截图缓存 3 分钟有效，视频缓存 20 分钟有效（只要配置未变动）
+            const maxAge = kind === 'vid' ? 20 * 60 * 1000 : 3 * 60 * 1000;
+            if (Date.now() - entry.savedAt > maxAge) return null;
+            return entry;
+        }
+
+        // 提取当前页面的标题 + 文案 + 标签，方便随图/随视频一并传到手机一键复制
+        function buildCurrentCopywritingText() {
+            const rt = document.getElementById('render-target');
+            const isPort = rt && rt.classList.contains('mode-mobile-port');
+            const isLand = rt && rt.classList.contains('mode-mobile-land');
+            const isDyLand = rt && rt.classList.contains('mode-dy-land');
+            const lines = [];
+            if (isPort) {
+                const isLive = rt.classList.contains('dy-live-open');
+                if (isLive) {
+                    const host = document.getElementById('in-live-host-name')?.value?.trim();
+                    const brand = document.getElementById('in-live-brand-tag')?.value?.trim();
+                    const welcome = document.getElementById('in-live-welcome-txt')?.value?.trim();
+                    if (host) lines.push('主播：' + host);
+                    if (brand) lines.push('標籤：' + brand);
+                    if (welcome) lines.push(welcome);
+                } else {
+                    const author = document.getElementById('in-dy-author')?.value?.trim();
+                    const desc = document.getElementById('in-dy-desc')?.value?.trim();
+                    const tags = document.getElementById('in-dy-tags')?.value?.trim();
+                    const gold = document.getElementById('in-dy-gold-title')?.value?.trim();
+                    if (author) lines.push(author);
+                    if (desc) lines.push(desc);
+                    if (tags) lines.push(tags);
+                    if (gold) lines.push(gold);
+                }
+            } else if (isLand) {
+                const t = document.getElementById('in-m-main-title')?.value?.trim();
+                const s = document.getElementById('in-m-sub-title')?.value?.trim();
+                if (t) lines.push(t);
+                if (s) lines.push(s);
+            } else if (isDyLand) {
+                const t = document.getElementById('inp-dy-lf-title')?.value?.trim();
+                const a = document.getElementById('inp-dy-lf-brand')?.value?.trim();
+                if (t) lines.push(t);
+                if (a) lines.push('@' + a.replace(/^@/, ''));
+            } else {
+                const t = document.getElementById('in-title')?.value?.trim();
+                const b = document.getElementById('in-laya-label')?.value?.trim();
+                if (b) lines.push('[' + b + ']');
+                if (t) lines.push(t);
+            }
+            return lines.filter(Boolean).join('\n').trim();
+        }
+
+        // DOM 节点绑定
+        const modalEl = document.getElementById('shanchuan-qr-modal');
+        const backdropEl = document.getElementById('sc-qr-backdrop');
+        const btnCloseEl = document.getElementById('btn-sc-qr-close');
+        const btnQrImgEl = document.getElementById('btn-qr-img');
+        const btnQrVidEl = document.getElementById('btn-qr-vid');
+        const tabImgEl = document.getElementById('btn-sc-tab-img');
+        const tabVidEl = document.getElementById('btn-sc-tab-vid');
+        const tabCustomEl = document.getElementById('btn-sc-tab-custom');
+        const swWithCopyEl = document.getElementById('sw-sc-with-copy');
+        const withCopyWrapEl = document.getElementById('sc-with-copy-wrap');
+        const customPanelEl = document.getElementById('sc-custom-panel');
+        const inCustomTextEl = document.getElementById('in-sc-custom-text');
+        const inCustomFilesEl = document.getElementById('in-sc-custom-files');
+        const btnPickFilesEl = document.getElementById('btn-sc-pick-files');
+        const btnFillCopyEl = document.getElementById('btn-sc-fill-copy');
+        const pickedInfoEl = document.getElementById('sc-picked-files-info');
+        const btnSendCustomEl = document.getElementById('btn-sc-send-custom');
+        const qrSvgBoxEl = document.getElementById('sc-qr-svg-box');
+        const qrScanlineEl = document.getElementById('sc-qr-scanline');
+        const summaryEl = document.getElementById('sc-qr-summary');
+        const progCardEl = document.getElementById('sc-prog-card');
+        const progLabelEl = document.getElementById('sc-prog-label');
+        const progPctEl = document.getElementById('sc-prog-pct');
+        const progFillEl = document.getElementById('sc-prog-fill');
+        const progSubEl = document.getElementById('sc-prog-sub');
+        const urlTxtEl = document.getElementById('sc-qr-url-txt');
+        const btnCopyUrlEl = document.getElementById('btn-sc-copy-url');
+        const btnOpenUrlEl = document.getElementById('btn-sc-open-url');
+        const countdownEl = document.getElementById('sc-qr-countdown');
+
+        if (!modalEl || !qrSvgBoxEl) return;
+
+        let activeSessionSeq = 0;
+        let activeAbortCtrl = null;
+        let activeShareUrl = '';
+        let activeExpiresAt = 0;
+        let countdownTimer = null;
+        let customPickedFiles = [];
+        // 记忆同一个成品签名对应的已生成闪传二维码，重复点瞬间 0ms 弹出同一有效码！
+        const __transferQrMemo = new Map();
+
+        function setModalOpen(open) {
+            modalEl.classList.toggle('show', !!open);
+            modalEl.setAttribute('aria-hidden', open ? 'false' : 'true');
+            if (!open && countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            } else if (open && activeExpiresAt > Date.now()) {
+                startCountdownTicker(activeExpiresAt);
+            }
+        }
+
+        function startCountdownTicker(expiresAt) {
+            activeExpiresAt = expiresAt;
+            if (countdownTimer) clearInterval(countdownTimer);
+            const tick = () => {
+                const left = Math.max(0, activeExpiresAt - Date.now());
+                if (countdownEl) countdownEl.textContent = formatScCountdown(left);
+            };
+            tick();
+            countdownTimer = setInterval(tick, 1000);
+        }
+
+        function setActiveModeTabUI(mode) {
+            [tabImgEl, tabVidEl, tabCustomEl].forEach(btn => {
+                if (!btn) return;
+                btn.classList.toggle('active', btn.getAttribute('data-sc-mode') === mode);
+            });
+            if (customPanelEl) {
+                customPanelEl.style.display = (mode === 'custom') ? 'block' : 'none';
+            }
+            if (withCopyWrapEl) {
+                withCopyWrapEl.style.display = (mode === 'custom') ? 'none' : 'flex';
+            }
+        }
+
+        function renderQrUrlToStage(shareUrl, expiresAt, summaryText) {
+            activeShareUrl = shareUrl;
+            qrSvgBoxEl.innerHTML = renderShanchuanQrSvg(shareUrl, 248);
+            if (qrScanlineEl) qrScanlineEl.style.display = 'block';
+            if (urlTxtEl) urlTxtEl.textContent = shareUrl;
+            if (btnOpenUrlEl) btnOpenUrlEl.href = shareUrl;
+            if (summaryEl && summaryText) summaryEl.textContent = summaryText;
+            if (expiresAt) startCountdownTicker(expiresAt);
+        }
+
+        function updateProgressUI({ label, pct, sub, state = 'working' }) {
+            if (progCardEl) {
+                progCardEl.classList.toggle('is-done', state === 'done');
+                progCardEl.classList.toggle('is-error', state === 'error');
+            }
+            if (progLabelEl && label !== undefined) progLabelEl.textContent = label;
+            if (progPctEl && pct !== undefined) progPctEl.textContent = typeof pct === 'number' ? (pct + '%') : String(pct);
+            if (progFillEl && typeof pct === 'number') {
+                progFillEl.style.width = Math.min(100, Math.max(4, pct)) + '%';
+            } else if (progFillEl && state === 'done') {
+                progFillEl.style.width = '100%';
+            }
+            if (progSubEl && sub !== undefined) progSubEl.textContent = sub;
+        }
+
+        // XHR PUT 直传辅助（支持 60fps 上传进度与 MB/s 实时测速）
+        function xhrPutWithProgress(putUrl, blob, contentType, headers, signal, onProgress) {
+            return new Promise((resolve, reject) => {
+                if (signal && signal.aborted) {
+                    reject(new DOMException('Aborted', 'AbortError'));
+                    return;
+                }
+                const xhr = new XMLHttpRequest();
+                xhr.open('PUT', putUrl, true);
+                if (contentType) xhr.setRequestHeader('Content-Type', contentType);
+                if (headers) {
+                    Object.entries(headers).forEach(([k, v]) => {
+                        if (v !== undefined && v !== null) xhr.setRequestHeader(k, String(v));
+                    });
+                }
+                const onAbort = () => {
+                    try { xhr.abort(); } catch (_e) {}
+                    reject(new DOMException('Aborted', 'AbortError'));
+                };
+                if (signal) signal.addEventListener('abort', onAbort, { once: true });
+                if (xhr.upload && typeof onProgress === 'function') {
+                    xhr.upload.onprogress = (ev) => {
+                        const loaded = ev.loaded || 0;
+                        const total = (ev.lengthComputable && ev.total > 0) ? ev.total : blob.size;
+                        onProgress(loaded, total);
+                    };
+                }
+                xhr.onload = () => {
+                    if (signal) signal.removeEventListener('abort', onAbort);
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        let json = null;
+                        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_e) {}
+                        resolve(json || {});
+                    } else {
+                        reject(new Error('HTTP ' + xhr.status));
+                    }
+                };
+                xhr.onerror = () => {
+                    if (signal) signal.removeEventListener('abort', onAbort);
+                    reject(new Error('Network/CORS error on PUT'));
+                };
+                xhr.send(blob);
+            });
+        }
+
+        // 将单个媒体 Blob 高速上传并回填到已预创建的 shanchuan 批次（优先 R2 预签名直传，自动无缝回退服务端二进制流）
+        async function uploadMediaBlobToReservedItem({
+            baseUrl,
+            transferId,
+            secret,
+            itemId,
+            blob,
+            fileName,
+            mimeType,
+            preSignedEntry,
+            signal,
+            onProgress
+        }) {
+            const totalSize = blob.size;
+            const startTs = performance.now();
+            const reportSpeed = (loadedBytes) => {
+                if (typeof onProgress !== 'function') return;
+                const elapsedSec = Math.max(0.08, (performance.now() - startTs) / 1000);
+                const mbps = (loadedBytes / (1024 * 1024)) / elapsedSec;
+                const speedStr = mbps >= 0.1 ? (mbps.toFixed(1) + ' MB/s') : ((loadedBytes / 1024 / elapsedSec).toFixed(0) + ' KB/s');
+                const pct = totalSize > 0 ? Math.min(99, Math.round((loadedBytes / totalSize) * 100)) : 99;
+                onProgress({ loadedBytes, totalSize, pct, speedStr });
+            };
+
+            const keyQuery = secret ? ('?k=' + encodeURIComponent(secret)) : '';
+
+            // 分支 A：中小文件 (<= 3.8MB，如超清 PNG 截图或短视频) -> 单次直传
+            if (totalSize <= SC_CHUNK_THRESHOLD) {
+                // 1) 优先尝试 Cloudflare R2 预签名一跳直传
+                if (preSignedEntry && preSignedEntry.putUrl && preSignedEntry.publicUrl) {
+                    try {
+                        await xhrPutWithProgress(
+                            preSignedEntry.putUrl,
+                            blob,
+                            mimeType,
+                            null,
+                            signal,
+                            (loaded) => reportSpeed(loaded)
+                        );
+                        const patchRes = await fetch(baseUrl + '/api/transfer/' + transferId + keyQuery, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                items: [{
+                                    id: itemId,
+                                    blobUrl: preSignedEntry.publicUrl,
+                                    size: totalSize,
+                                    name: fileName,
+                                    mimeType
+                                }]
+                            }),
+                            signal
+                        });
+                        if (patchRes.ok) return;
+                    } catch (r2DirectErr) {
+                        if (signal && signal.aborted) throw r2DirectErr;
+                        console.warn('R2 presigned direct PUT fallback to /blob:', r2DirectErr);
+                    }
+                }
+
+                // 2) 零配置/跨域兜底：单次往返直写 /api/transfer/{id}/blob?autoPatch=1（一次请求同时完成 R2 写入 + 清单激活！）
+                const putBlobUrl = baseUrl + '/api/transfer/' + transferId + '/blob'
+                    + (keyQuery || '?')
+                    + (keyQuery ? '&' : '')
+                    + 'itemId=' + encodeURIComponent(itemId)
+                    + '&autoPatch=1'
+                    + '&totalSize=' + totalSize
+                    + '&name=' + encodeURIComponent(fileName)
+                    + '&mimeType=' + encodeURIComponent(mimeType);
+                await xhrPutWithProgress(
+                    putBlobUrl,
+                    blob,
+                    mimeType,
+                    null,
+                    signal,
+                    (loaded) => reportSpeed(loaded)
+                );
+                return;
+            }
+
+            // 分支 B：大视频 (> 3.8MB ~ 100MB) -> 3.5MB x 6 路并发流式分片上传，边传边回填让手机同步边传边下！
+            const ext = (fileName.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+            const chunkTotal = Math.ceil(totalSize / SC_CHUNK_SIZE);
+            const chunkLoaded = new Array(chunkTotal).fill(0);
+            const completedChunks = [];
+
+            // 尝试批量申请 R2 预签名分片直传 URL
+            let r2BatchTokens = {};
+            try {
+                const targets = [];
+                for (let idx = 0; idx < chunkTotal; idx++) {
+                    const start = idx * SC_CHUNK_SIZE;
+                    const end = Math.min(totalSize, start + SC_CHUNK_SIZE);
+                    targets.push({
+                        key: String(idx),
+                        pathname: 'transfers/' + transferId + '/' + itemId + '_p' + idx + '.' + ext,
+                        size: end - start
+                    });
+                }
+                const tokRes = await fetch(baseUrl + '/api/transfer/upload-token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'r2-presign-batch', targets }),
+                    signal
+                });
+                if (tokRes.ok) {
+                    const tokJson = await tokRes.json();
+                    if (tokJson && tokJson.mode === 'r2' && tokJson.tokens) {
+                        r2BatchTokens = tokJson.tokens;
+                    }
+                }
+            } catch (_e) {}
+
+            let nextChunkCursor = 0;
+            let forceServerRelay = false;
+            let patchChain = Promise.resolve();
+
+            const flushChunkProgressPatch = (isFinal = false) => {
+                if (completedChunks.length === 0) return patchChain;
+                const snapshot = completedChunks.slice();
+                patchChain = patchChain.then(async () => {
+                    if (signal && signal.aborted) return;
+                    await fetch(baseUrl + '/api/transfer/' + transferId + keyQuery, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            items: [{
+                                id: itemId,
+                                name: fileName,
+                                mimeType,
+                                size: totalSize,
+                                chunkTotal,
+                                chunkSize: SC_CHUNK_SIZE,
+                                chunks: snapshot
+                            }]
+                        }),
+                        signal
+                    }).catch((err) => {
+                        if (isFinal) throw err;
+                    });
+                });
+                return patchChain;
+            };
+
+            const runWorker = async () => {
+                while (true) {
+                    if (signal && signal.aborted) return;
+                    const idx = nextChunkCursor++;
+                    if (idx >= chunkTotal) return;
+
+                    const start = idx * SC_CHUNK_SIZE;
+                    const end = Math.min(totalSize, start + SC_CHUNK_SIZE);
+                    const sliceBlob = blob.slice(start, end, mimeType);
+                    let chunkBlobUrl = '';
+
+                    const tok = !forceServerRelay ? r2BatchTokens[String(idx)] : null;
+                    if (tok && tok.putUrl && tok.publicUrl) {
+                        try {
+                            await xhrPutWithProgress(
+                                tok.putUrl,
+                                sliceBlob,
+                                mimeType,
+                                null,
+                                signal,
+                                (loaded) => {
+                                    chunkLoaded[idx] = loaded;
+                                    reportSpeed(chunkLoaded.reduce((a, b) => a + b, 0));
+                                }
+                            );
+                            chunkBlobUrl = tok.publicUrl;
+                        } catch (chunkR2Err) {
+                            if (signal && signal.aborted) throw chunkR2Err;
+                            forceServerRelay = true;
+                        }
+                    }
+
+                    if (!chunkBlobUrl) {
+                        const relayUrl = baseUrl + '/api/transfer/' + transferId + '/blob'
+                            + (keyQuery || '?')
+                            + (keyQuery ? '&' : '')
+                            + 'itemId=' + encodeURIComponent(itemId)
+                            + '&chunkIdx=' + idx
+                            + '&name=' + encodeURIComponent(fileName)
+                            + '&mimeType=' + encodeURIComponent(mimeType);
+                        const relayRes = await xhrPutWithProgress(
+                            relayUrl,
+                            sliceBlob,
+                            mimeType,
+                            null,
+                            signal,
+                            (loaded) => {
+                                chunkLoaded[idx] = loaded;
+                                reportSpeed(chunkLoaded.reduce((a, b) => a + b, 0));
+                            }
+                        );
+                        chunkBlobUrl = relayRes && relayRes.blobUrl ? relayRes.blobUrl : '';
+                    }
+
+                    chunkLoaded[idx] = sliceBlob.size;
+                    reportSpeed(chunkLoaded.reduce((a, b) => a + b, 0));
+                    if (chunkBlobUrl) {
+                        completedChunks.push({ idx, blobUrl: chunkBlobUrl });
+                        // 每完成 2 个分片即时增量回填一次，让已扫码的手机端立即开始边传边下！
+                        if (completedChunks.length % 2 === 0 && completedChunks.length < chunkTotal) {
+                            flushChunkProgressPatch(false);
+                        }
+                    }
+                }
+            };
+
+            const workerCount = Math.min(SC_PARALLEL_CONCURRENCY, chunkTotal);
+            await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+            await flushChunkProgressPatch(true);
+        }
+
+        // 调用播放器原生无损截图 / WebCodecs 超清视频管线捕获内存 Blob
+        function captureRenderedMediaBlob(kind, onRenderProgress) {
+            const cached = getReusableExportCache(kind);
+            if (cached) {
+                return Promise.resolve({ blob: cached.blob, fileName: cached.fileName, fromCache: true });
+            }
+            return new Promise((resolve, reject) => {
+                // 若当前正好有手动录屏正在进行，提示稍候
+                if (window.__isExportRecording) {
+                    reject(new Error('当前正在录屏导出中，请等当前录制完成后再点扫码'));
+                    return;
+                }
+                window.__activeQrCaptureReq = {
+                    mode: kind,
+                    onProgress: onRenderProgress,
+                    resolve: (res) => resolve({ blob: res.blob, fileName: res.fileName, fromCache: false }),
+                    reject
+                };
+                const triggerBtn = document.getElementById(kind === 'vid' ? 'btn-save-vid' : 'btn-save-img');
+                if (!triggerBtn) {
+                    window.__activeQrCaptureReq = null;
+                    reject(new Error('未找到导出引擎入口'));
+                    return;
+                }
+                triggerBtn.click();
+            });
+        }
+
+        // ★ 主流程：点击截图扫码或视频扫码 -> 0.2s 立即弹出真实可扫大二维码 + 后台合成/直传闭环
+        async function startFastMediaQrFlow(kind) {
+            if (kind === 'vid') {
+                const pv = document.getElementById('preview-video');
+                if (!window.PlayerEngine || !window.PlayerEngine.isVideoMode || !pv) {
+                    window.showToast('⚠️ 当前未上传视频素材，已为你切换为「高清截图扫码」！（也可先上传视频再点视频扫码）');
+                    kind = 'img';
+                }
+            }
+
+            setActiveModeTabUI(kind);
+            setModalOpen(true);
+
+            const includeCopy = !!(swWithCopyEl && swWithCopyEl.checked);
+            const copyText = includeCopy ? buildCurrentCopywritingText() : '';
+            const memoKey = computeCurrentExportStateSig(kind) + '|copy:' + (includeCopy ? copyText : '');
+
+            // 若完全相同的成品与文案刚刚已经传过且未过期，0ms 直接秒开展示同一个有效二维码！
+            const memo = __transferQrMemo.get(memoKey);
+            if (memo && memo.expiresAt > Date.now() + 60_000 && memo.completed) {
+                renderQrUrlToStage(memo.shareUrl, memo.expiresAt, memo.summaryText);
+                updateProgressUI({
+                    label: '✅ 已秒速复用云端成品（手机扫码立即下载原画）',
+                    pct: 100,
+                    sub: '文件大小 ' + formatScBytes(memo.size) + ' · 无需重复上传，现在即可直接扫码',
+                    state: 'done'
+                });
+                return;
+            }
+
+            if (activeAbortCtrl) {
+                try { activeAbortCtrl.abort(); } catch (_e) {}
+            }
+            const mySeq = ++activeSessionSeq;
+            const abortCtrl = new AbortController();
+            activeAbortCtrl = abortCtrl;
+
+            const baseUrl = getShanchuanBaseUrl();
+            const proposedId = makeScTransferId();
+            const mediaItemId = makeScItemId();
+            const isVid = (kind === 'vid');
+            const cachedMedia = getReusableExportCache(kind);
+            const ext = isVid ? 'mp4' : 'png';
+            const mimeType = isVid ? 'video/mp4' : 'image/png';
+            const defaultName = isVid
+                ? ('SuSu_Video_' + Date.now() + '.mp4')
+                : ('SuSu_Screenshot_' + Date.now() + '.png');
+            const estimatedBytes = cachedMedia
+                ? cachedMedia.blob.size
+                : (isVid ? 12 * 1024 * 1024 : 2 * 1024 * 1024);
+
+            qrSvgBoxEl.innerHTML = '<div class="sc-qr-loading-placeholder"><span>⚡ 正在秒建闪传二维码…</span></div>';
+            updateProgressUI({
+                label: '⚡ 正在连接 shanchuan.win 分配专属加密二维码…',
+                pct: 10,
+                sub: '预计 0.2 秒出码…',
+                state: 'working'
+            });
+
+            const itemsPayload = [
+                {
+                    id: mediaItemId,
+                    type: isVid ? 'video' : 'image',
+                    name: cachedMedia ? cachedMedia.fileName : defaultName,
+                    size: Math.max(1024, estimatedBytes),
+                    mimeType,
+                    uploading: true
+                }
+            ];
+            if (copyText) {
+                itemsPayload.push({
+                    id: makeScItemId(),
+                    type: 'text',
+                    name: '作品標題與文案',
+                    size: new Blob([copyText]).size,
+                    mimeType: 'text/plain; charset=utf-8',
+                    content: copyText
+                });
+            }
+
+            try {
+                // ★ 并行启动：(1) 0.2s 向 shanchuan.win 预申请真实二维码短链 + R2 直传令牌；(2) 若为截图或已有缓存，同时开始截图捕获！
+                const reservePromise = fetch(baseUrl + '/api/transfer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: proposedId,
+                        items: itemsPayload,
+                        uploadTargets: [{ key: mediaItemId, relPath: mediaItemId + '.' + ext }]
+                    }),
+                    signal: abortCtrl.signal
+                }).then(async (r) => {
+                    const data = await r.json().catch(() => ({}));
+                    if (!r.ok) throw new Error(data.error || ('闪传接口返回 HTTP ' + r.status));
+                    return data;
+                });
+
+                const capturePromise = captureRenderedMediaBlob(kind, (encPct, remainSec) => {
+                    if (mySeq !== activeSessionSeq) return;
+                    const mappedPct = Math.min(55, Math.max(12, Math.round(12 + encPct * 0.43)));
+                    updateProgressUI({
+                        label: '🎬 正在极速合成 1080P 超清视频 (' + encPct + '%)…',
+                        pct: mappedPct,
+                        sub: '二维码已就绪！现在即可先用手机扫码等候（剩余约 ' + (remainSec || 0).toFixed(1) + 's，传完手机自动下载）',
+                        state: 'working'
+                    });
+                });
+
+                // 一旦预创建返回（约 0.18s~0.3s），无需等待截图或录屏完成，立刻弹出真实可扫二维码！
+                const reserved = await reservePromise;
+                if (mySeq !== activeSessionSeq) return;
+
+                const finalId = reserved.id;
+                const finalSecret = reserved.secret || '';
+                const expiresAt = reserved.expiresAt || (Date.now() + 72 * 3600 * 1000);
+                const shareUrl = baseUrl + '/r/' + finalId + (finalSecret ? ('?k=' + encodeURIComponent(finalSecret)) : '');
+                const itemCountLabel = itemsPayload.length > 1
+                    ? ('共 2 项（1 个' + (isVid ? '超清视频' : '高清截图') + ' + 1 段作品文案）')
+                    : ('1 个' + (isVid ? ' 1080P 超清视频' : ' 高清无损截图'));
+
+                renderQrUrlToStage(shareUrl, expiresAt, itemCountLabel + ' · 直连 shanchuan.win');
+
+                if (!cachedMedia) {
+                    updateProgressUI({
+                        label: isVid ? '🎬 二维码已就绪！正在合成超清 MP4 视频…' : '📸 二维码已就绪！正在抓取超清截图…',
+                        pct: 18,
+                        sub: '现在就可以掏出手机先扫码，后台合成完立即自动推送到手机！',
+                        state: 'working'
+                    });
+                }
+
+                // 等待截图或视频 Blob 准备完毕
+                const mediaRes = await capturePromise;
+                if (mySeq !== activeSessionSeq) return;
+
+                const preSignedEntry = (reserved.uploadTokens && reserved.uploadTokens[mediaItemId]) || null;
+                const baseProgressOffset = cachedMedia ? 15 : 56;
+                const remainProgressSpan = 100 - baseProgressOffset;
+
+                updateProgressUI({
+                    label: '☁️ 正在高速直传 shanchuan.win (' + formatScBytes(mediaRes.blob.size) + ')…',
+                    pct: baseProgressOffset,
+                    sub: mediaRes.fromCache ? '已命中免重录成品缓存，0秒直传云端…' : '成品合成完毕，正在多线程满速上传至全球 CDN…',
+                    state: 'working'
+                });
+
+                await uploadMediaBlobToReservedItem({
+                    baseUrl,
+                    transferId: finalId,
+                    secret: finalSecret,
+                    itemId: mediaItemId,
+                    blob: mediaRes.blob,
+                    fileName: mediaRes.fileName,
+                    mimeType,
+                    preSignedEntry,
+                    signal: abortCtrl.signal,
+                    onProgress: ({ loadedBytes, totalSize, pct, speedStr }) => {
+                        if (mySeq !== activeSessionSeq) return;
+                        const uiPct = Math.min(99, Math.round(baseProgressOffset + (pct / 100) * remainProgressSpan));
+                        updateProgressUI({
+                            label: '☁️ 正在高速上传至闪传 (' + formatScBytes(loadedBytes) + ' / ' + formatScBytes(totalSize) + ')…',
+                            pct: uiPct + '% · ' + speedStr,
+                            sub: '手机现在扫码即可自动衔接极速下载',
+                            state: 'working'
+                        });
+                        if (progFillEl) progFillEl.style.width = uiPct + '%';
+                    }
+                });
+
+                if (mySeq !== activeSessionSeq) return;
+
+                const finalSummary = itemCountLabel + ' · ' + formatScBytes(mediaRes.blob.size);
+                if (summaryEl) summaryEl.textContent = finalSummary;
+                updateProgressUI({
+                    label: '✅ 已全部上传至 shanchuan.win（手机扫码秒下原画）',
+                    pct: 100,
+                    sub: '文件大小 ' + formatScBytes(mediaRes.blob.size) + ' · 支持 iPhone / 安卓相机、微信或浏览器直接扫码保存',
+                    state: 'done'
+                });
+
+                __transferQrMemo.set(memoKey, {
+                    shareUrl,
+                    expiresAt,
+                    size: mediaRes.blob.size,
+                    summaryText: finalSummary,
+                    completed: true
+                });
+
+                // 若用户扫完码已经随手关掉了弹窗，贴心弹一条右上角轻提示告知后台已全部传完
+                if (!modalEl.classList.contains('show')) {
+                    window.showToast('✅ 闪传后台上传已完成（' + formatScBytes(mediaRes.blob.size) + '），手机端已可完整保存！');
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                console.error('Shanchuan fast QR error:', err);
+                if (mySeq !== activeSessionSeq) return;
+                updateProgressUI({
+                    label: '❌ 闪传同步失败：' + (err && err.message ? err.message : '网络异常'),
+                    pct: '重试',
+                    sub: '请检查网络或点击上方模式标签重新生成二维码',
+                    state: 'error'
+                });
+            }
+        }
+
+        // ★ 自定义文字 & 任意粘贴/选择图片视频快传流程
+        async function startCustomTextOrFilesQrFlow() {
+            const textVal = (inCustomTextEl ? inCustomTextEl.value : '').trim();
+            const files = customPickedFiles.slice();
+            if (!textVal && files.length === 0) {
+                window.showToast('⚠️ 请先输入要发送的文字，或选择/Ctrl+V 粘贴图片与视频文件！');
+                if (inCustomTextEl) inCustomTextEl.focus();
+                return;
+            }
+
+            if (activeAbortCtrl) {
+                try { activeAbortCtrl.abort(); } catch (_e) {}
+            }
+            const mySeq = ++activeSessionSeq;
+            const abortCtrl = new AbortController();
+            activeAbortCtrl = abortCtrl;
+
+            const baseUrl = getShanchuanBaseUrl();
+            const proposedId = makeScTransferId();
+            const itemsPayload = [];
+            const uploadTargets = [];
+            const fileJobs = [];
+
+            files.forEach((file) => {
+                const itemId = makeScItemId();
+                const isVideo = (file.type || '').startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name || '');
+                const ext = ((file.name || '').split('.').pop() || (isVideo ? 'mp4' : 'png')).toLowerCase().replace(/[^a-z0-9]/g, '') || (isVideo ? 'mp4' : 'png');
+                const mimeType = file.type || (isVideo ? 'video/mp4' : 'image/png');
+                itemsPayload.push({
+                    id: itemId,
+                    type: isVideo ? 'video' : 'image',
+                    name: file.name || (isVideo ? '视频.mp4' : '图片.png'),
+                    size: Math.max(1, file.size),
+                    mimeType,
+                    uploading: true
+                });
+                uploadTargets.push({ key: itemId, relPath: itemId + '.' + ext });
+                fileJobs.push({ itemId, file, mimeType });
+            });
+
+            if (textVal) {
+                itemsPayload.push({
+                    id: makeScItemId(),
+                    type: 'text',
+                    name: '闪传文字内容',
+                    size: new Blob([textVal]).size,
+                    mimeType: 'text/plain; charset=utf-8',
+                    content: textVal
+                });
+            }
+
+            qrSvgBoxEl.innerHTML = '<div class="sc-qr-loading-placeholder"><span>⚡ 正在生成闪传二维码…</span></div>';
+            updateProgressUI({
+                label: '⚡ 正在向 shanchuan.win 创建二维码…',
+                pct: 15,
+                sub: '0.2 秒极速出码中…',
+                state: 'working'
+            });
+
+            try {
+                const res = await fetch(baseUrl + '/api/transfer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: proposedId,
+                        items: itemsPayload,
+                        uploadTargets
+                    }),
+                    signal: abortCtrl.signal
+                });
+                const reserved = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(reserved.error || ('HTTP ' + res.status));
+                if (mySeq !== activeSessionSeq) return;
+
+                const finalId = reserved.id;
+                const finalSecret = reserved.secret || '';
+                const expiresAt = reserved.expiresAt || (Date.now() + 72 * 3600 * 1000);
+                const shareUrl = baseUrl + '/r/' + finalId + (finalSecret ? ('?k=' + encodeURIComponent(finalSecret)) : '');
+                renderQrUrlToStage(shareUrl, expiresAt, '共 ' + itemsPayload.length + ' 项内容（已合一码） · 直连 shanchuan.win');
+
+                if (fileJobs.length === 0) {
+                    updateProgressUI({
+                        label: '✅ 文字已秒传至 shanchuan.win（手机扫码即可一键复制）',
+                        pct: 100,
+                        sub: '共 ' + textVal.length + ' 个字符 · 72 小时内随时扫码可看',
+                        state: 'done'
+                    });
+                    return;
+                }
+
+                const totalBytesAll = fileJobs.reduce((s, j) => s + j.file.size, 0);
+                let doneBytesBefore = 0;
+
+                for (let i = 0; i < fileJobs.length; i++) {
+                    const job = fileJobs[i];
+                    const preSignedEntry = (reserved.uploadTokens && reserved.uploadTokens[job.itemId]) || null;
+                    await uploadMediaBlobToReservedItem({
+                        baseUrl,
+                        transferId: finalId,
+                        secret: finalSecret,
+                        itemId: job.itemId,
+                        blob: job.file,
+                        fileName: job.file.name || ('media_' + (i + 1)),
+                        mimeType: job.mimeType,
+                        preSignedEntry,
+                        signal: abortCtrl.signal,
+                        onProgress: ({ loadedBytes, speedStr }) => {
+                            if (mySeq !== activeSessionSeq) return;
+                            const overallLoaded = doneBytesBefore + loadedBytes;
+                            const pct = totalBytesAll > 0 ? Math.min(99, Math.round((overallLoaded / totalBytesAll) * 100)) : 99;
+                            updateProgressUI({
+                                label: '☁️ 正在上传附件 (' + (i + 1) + '/' + fileJobs.length + ')…',
+                                pct: pct + '% · ' + speedStr,
+                                sub: '已传 ' + formatScBytes(overallLoaded) + ' / ' + formatScBytes(totalBytesAll),
+                                state: 'working'
+                            });
+                            if (progFillEl) progFillEl.style.width = pct + '%';
+                        }
+                    });
+                    doneBytesBefore += job.file.size;
+                }
+
+                if (mySeq !== activeSessionSeq) return;
+                updateProgressUI({
+                    label: '✅ 全部内容已同步至 shanchuan.win（手机扫码秒下）',
+                    pct: 100,
+                    sub: '共 ' + itemsPayload.length + ' 项（' + formatScBytes(totalBytesAll) + '）',
+                    state: 'done'
+                });
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                if (mySeq !== activeSessionSeq) return;
+                updateProgressUI({
+                    label: '❌ 发送失败：' + (err && err.message ? err.message : '网络异常'),
+                    pct: '失败',
+                    sub: '请稍后点击「⚡ 立即生成二维码」重试',
+                    state: 'error'
+                });
+            }
+        }
+
+        // 事件绑定
+        if (btnQrImgEl) {
+            btnQrImgEl.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                startFastMediaQrFlow('img');
+            });
+        }
+        if (btnQrVidEl) {
+            btnQrVidEl.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                startFastMediaQrFlow('vid');
+            });
+        }
+        if (tabImgEl) {
+            tabImgEl.addEventListener('click', () => startFastMediaQrFlow('img'));
+        }
+        if (tabVidEl) {
+            tabVidEl.addEventListener('click', () => startFastMediaQrFlow('vid'));
+        }
+        if (tabCustomEl) {
+            tabCustomEl.addEventListener('click', () => {
+                setActiveModeTabUI('custom');
+                if (inCustomTextEl && !inCustomTextEl.value.trim()) {
+                    inCustomTextEl.value = buildCurrentCopywritingText();
+                }
+            });
+        }
+        if (swWithCopyEl) {
+            swWithCopyEl.addEventListener('change', () => {
+                if (tabImgEl && tabImgEl.classList.contains('active')) {
+                    startFastMediaQrFlow('img');
+                } else if (tabVidEl && tabVidEl.classList.contains('active')) {
+                    startFastMediaQrFlow('vid');
+                }
+            });
+        }
+        if (btnFillCopyEl && inCustomTextEl) {
+            btnFillCopyEl.addEventListener('click', () => {
+                inCustomTextEl.value = buildCurrentCopywritingText();
+                inCustomTextEl.focus();
+            });
+        }
+        const refreshPickedFilesLabel = () => {
+            if (!pickedInfoEl) return;
+            if (customPickedFiles.length === 0) {
+                pickedInfoEl.textContent = '';
+            } else {
+                const sumBytes = customPickedFiles.reduce((s, f) => s + f.size, 0);
+                pickedInfoEl.textContent = '已选 ' + customPickedFiles.length + ' 个文件 (' + formatScBytes(sumBytes) + ')';
+            }
+        };
+        if (btnPickFilesEl && inCustomFilesEl) {
+            btnPickFilesEl.addEventListener('click', () => inCustomFilesEl.click());
+            inCustomFilesEl.addEventListener('change', (e) => {
+                customPickedFiles = Array.from(e.target.files || []);
+                refreshPickedFilesLabel();
+            });
+        }
+        // 支持在闪传弹窗打开时直接按 Ctrl+V 粘贴剪贴板图片或视频文件！
+        window.addEventListener('paste', (e) => {
+            if (!modalEl.classList.contains('show')) return;
+            const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+            const pastedFiles = items
+                .filter(it => it.kind === 'file' && /^(image|video)\//i.test(it.type || ''))
+                .map(it => it.getAsFile())
+                .filter(Boolean);
+            if (pastedFiles.length > 0) {
+                e.preventDefault();
+                customPickedFiles = customPickedFiles.concat(pastedFiles);
+                setActiveModeTabUI('custom');
+                refreshPickedFilesLabel();
+                startCustomTextOrFilesQrFlow();
+            }
+        });
+        if (btnSendCustomEl) {
+            btnSendCustomEl.addEventListener('click', () => startCustomTextOrFilesQrFlow());
+        }
+        if (btnCopyUrlEl) {
+            btnCopyUrlEl.addEventListener('click', async () => {
+                if (!activeShareUrl) return;
+                try {
+                    await navigator.clipboard.writeText(activeShareUrl);
+                    btnCopyUrlEl.textContent = '✓ 已复制';
+                    btnCopyUrlEl.classList.add('is-copied');
+                    window.showToast('🔗 闪传下载链接已复制到剪贴板！');
+                    setTimeout(() => {
+                        btnCopyUrlEl.textContent = '📋 复制链接';
+                        btnCopyUrlEl.classList.remove('is-copied');
+                    }, 1800);
+                } catch (_e) {
+                    window.showToast('请手动选中链接复制');
+                }
+            });
+        }
+        if (btnCloseEl) btnCloseEl.addEventListener('click', () => setModalOpen(false));
+        if (backdropEl) backdropEl.addEventListener('click', () => setModalOpen(false));
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalEl.classList.contains('show')) {
+                e.preventDefault();
+                e.stopPropagation();
+                setModalOpen(false);
+            }
+        }, true);
+    })();
+
 })();
