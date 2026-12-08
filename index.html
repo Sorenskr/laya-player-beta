@@ -6,9 +6,9 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Laya 播放器 · 全真机录屏与截图工作台</title>
+    <title>SuSu 播放器 · 全真机录屏与截图工作台</title>
     <!-- 浏览器标签页图标 (上传到 GitHub Pages 后不再显示地球图标) -->
-    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="icon" href="favicon.png?v=20261209_v66" type="image/png">
     <!-- 引入官方原生级字体（异步非阻塞加载，首屏优先使用本机苹方/微软雅黑/思源系统字体秒开，绝不拖慢首屏） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261114_v65">
+    <link rel="stylesheet" href="style.css?v=20261209_v66">
     <style>
         /* ====== 内置加固样式：彻底解决右侧卡片并排歪斜与画质徽标/中央按键美化 ====== */
         .sidebar .tab-panel.active {
@@ -169,8 +169,8 @@
 <!-- 顶部工具导航栏 -->
 <header>
     <div class="brand">
-        <img src="Laya.png" class="brand-logo" id="header-brand-logo" alt="Laya">
-        <span id="txt-app-title">Laya 播放器 · 真机录屏与截图引擎</span>
+        <img src="SuSu.png" class="brand-logo" id="header-brand-logo" alt="SuSu">
+        <span id="txt-app-title">SuSu 播放器 · 真机录屏与截图引擎</span>
     </div>
     <div class="nav-actions">
         <button class="btn btn-preview" id="btn-open-preview">🖥️ 全屏实机预览</button>
@@ -282,8 +282,8 @@
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                             </div>
                             <div class="laya-brand-badge interactive-elem" id="wrap-laya-badge">
-                                <img src="Laya.png" class="mini-laya-logo" id="player-mini-logo" alt="Laya">
-                                <span class="laya-badge-text" id="disp-laya-label">Laya 獨家私密視頻</span>
+                                <img src="SuSu.png" class="mini-laya-logo" id="player-mini-logo" alt="SuSu">
+                                <span class="laya-badge-text" id="disp-laya-label">SuSu 獨家私密視頻</span>
                             </div>
                             <div class="free-channel-pill interactive-elem" id="wrap-free-pill">
                                 <span>🔥</span><span id="disp-free-pill-text">免費通道</span>
@@ -291,7 +291,7 @@
                             <div class="viewer-pill interactive-elem" id="wrap-viewer-pill">
                                 <span class="pulse-dot"></span><span id="disp-viewer-text">1.0 萬人正在觀看</span>
                             </div>
-                            <span class="video-title" id="disp-title">Laya暗號：1896</span>
+                            <span class="video-title" id="disp-title">SuSu暗號：1896</span>
                             <span class="vip-tag interactive-elem" id="wrap-vip-tag">VIP 原畫</span>
                         </div>
 
@@ -384,8 +384,8 @@
                     <div class="m-status-bar" id="m-status-bar">
                         <div class="m-status-left" style="display:inline-flex; align-items:center; gap:5px;">
                             <span class="m-status-time interactive-elem" id="m-disp-status-time" title="点击可随机切换时间" style="cursor:pointer;">14:24</span>
-                            <span class="dy-sb-laya-notif-wrap m-sb-laya-wrap interactive-elem" id="m-sb-laya-wrap" title="单击循环切换 Laya 状态栏小图标样式">
-                                <img src="Laya.png" class="dy-sb-laya-notif-icon" id="m-sb-laya-icon" alt="Laya">
+                            <span class="dy-sb-laya-notif-wrap m-sb-laya-wrap interactive-elem" id="m-sb-laya-wrap" title="单击循环切换 SuSu 状态栏小图标样式">
+                                <img src="SuSu.png" class="dy-sb-laya-notif-icon" id="m-sb-laya-icon" alt="SuSu">
                             </span>
                             <div class="dy-sb-notifs m-sb-notifs interactive-elem" id="m-sb-notifs" title="点击随机切换状态栏软件通知图标"></div>
                         </div>
@@ -407,13 +407,13 @@
 
                     <!-- 2. 左上角圆角方形 Logo 与 [4K徽标 + Laya-1896] 双行标题区 -->
                     <div class="m-top-header" id="m-top-header">
-                        <div class="m-logo-box interactive-elem" id="m-wrap-logo" title="点击直接上传更换此 Logo（右键切换蓝标/紫标）">
-                            <img src="Laya.png" id="m-brand-logo" alt="Logo" class="m-logo-img">
+                        <div class="m-logo-box interactive-elem" id="m-wrap-logo" title="点击直接上传更换此 Logo（右键切换自带图标）">
+                            <img src="SuSu.png" id="m-brand-logo" alt="SuSu" class="m-logo-img">
                         </div>
                         <div class="m-title-text-group">
                             <div class="m-main-title-row">
                                 <span class="m-res-badge badge-gold interactive-elem" id="m-disp-res-badge" title="点击可快速切换画质徽标">4K</span>
-                                <span class="m-main-title" id="m-disp-main-title">Laya-1896</span>
+                                <span class="m-main-title" id="m-disp-main-title">SuSu-1896</span>
                             </div>
                             <span class="m-sub-title" id="m-disp-sub-title">正在暫停 · 橫屏播放</span>
                         </div>
@@ -506,8 +506,8 @@
                             <span class="dy-sb-time interactive-elem" id="dy-sb-time" title="点击可随机切换时间">14:24</span>
                             <span class="dy-sb-carrier" id="dy-sb-carrier" style="display: none;">中国移动</span>
                             <!-- 顶部通知栏 Laya 小图标（单击循环切换样式 · 按住拖动位置 · 滚轮调节大小） -->
-                            <span class="dy-sb-laya-notif-wrap interactive-elem" id="dy-sb-laya-wrap" title="单击循环切换 Laya 图标样式 · 按住拖动位置 · 滚轮调大小">
-                                <img src="Laya.png" class="dy-sb-laya-notif-icon" id="dy-sb-laya-icon" alt="Laya">
+                            <span class="dy-sb-laya-notif-wrap interactive-elem" id="dy-sb-laya-wrap" title="单击循环切换 SuSu 图标样式 · 按住拖动位置 · 滚轮调大小">
+                                <img src="SuSu.png" class="dy-sb-laya-notif-icon" id="dy-sb-laya-icon" alt="SuSu">
                             </span>
                             <!-- 定位小箭头 (原生右上45度路径，无需CSS旋转，杜绝截图偏移) -->
                             <svg class="dy-sb-icon" id="dy-sb-loc" viewBox="0 0 24 24" fill="currentColor" title="定位服务">
@@ -663,8 +663,8 @@
                     <!-- 竖屏内嵌横屏视频取景框水印与内嵌字幕覆层 (默认隐藏) -->
                     <div class="dy-land-frame-overlay" id="dy-land-frame-overlay" style="display: none;">
                         <div class="dy-lf-watermark" id="dy-lf-watermark" style="display: none;">
-                            <img src="Laya.png" class="dy-lf-wm-logo" id="dy-lf-wm-logo" alt="Logo">
-                            <span class="dy-lf-wm-text" id="dy-disp-box-wm">Laya</span>
+                            <img src="SuSu.png" class="dy-lf-wm-logo" id="dy-lf-wm-logo" alt="SuSu">
+                            <span class="dy-lf-wm-text" id="dy-disp-box-wm">SuSu</span>
                         </div>
                         <div class="dy-lf-subtitle" id="dy-disp-box-sub" style="display: none;"></div>
                     </div>
@@ -680,7 +680,7 @@
 
                     <div class="dy-right-bar" id="dy-wrap-right-bar">
                         <div class="dy-avatar-wrap interactive-elem" id="dy-avatar-click">
-                            <img src="Laya.png" class="dy-avatar-img" id="dy-avatar-img" alt="Laya Avatar">
+                            <img src="SuSu.png" class="dy-avatar-img" id="dy-avatar-img" alt="SuSu Avatar">
                             <div class="dy-follow-plus" id="dy-btn-follow">+</div>
                         </div>
 
@@ -714,7 +714,7 @@
 
                         <div class="dy-action-item interactive-elem" id="dy-vinyl-wrap">
                             <div class="dy-vinyl-record" id="dy-vinyl-record">
-                                <img src="Laya.png" class="dy-vinyl-avatar" id="dy-vinyl-img" alt="Vinyl Avatar">
+                                <img src="SuSu.png" class="dy-vinyl-avatar" id="dy-vinyl-img" alt="Vinyl Avatar">
                             </div>
                         </div>
                     </div>
@@ -727,11 +727,11 @@
                                     <path d="M8.6 1.4L10.6 3.4L4.3 9.7L1.6 10.4L2.3 7.7L8.6 1.4Z" fill="#ffffff" stroke="rgba(28,30,38,0.9)" stroke-width="0.85" stroke-linejoin="round"/>
                                 </svg>
                             </div>
-                            <div class="dy-featured-pill interactive-elem" id="dy-wrap-featured" title="點擊在右側自定義 Laya 精選內容文字">
+                            <div class="dy-featured-pill interactive-elem" id="dy-wrap-featured" title="點擊在右側自定義 SuSu 精選內容文字">
                                 <span class="dy-featured-icon-box">
-                                    <img src="Laya.png" class="dy-featured-laya-logo" id="dy-featured-logo-img" alt="Laya">
+                                    <img src="SuSu.png" class="dy-featured-laya-logo" id="dy-featured-logo-img" alt="SuSu">
                                 </span>
-                                <span class="dy-featured-text" id="dy-disp-featured-title">Laya 精選內容</span>
+                                <span class="dy-featured-text" id="dy-disp-featured-title">SuSu 精選內容</span>
                                 <span class="dy-featured-arrow">&gt;</span>
                             </div>
                         </div>
@@ -741,11 +741,11 @@
                         </div>
 
                         <div class="dy-author-row">
-                            <span class="dy-author-name" id="dy-disp-author">@Laya 視頻</span>
+                            <span class="dy-author-name" id="dy-disp-author">@SuSu 視頻</span>
                         </div>
 
                         <div class="dy-desc-row">
-                            <span id="dy-disp-desc">Laya 丨 1896 已解鎖完整無碼未刪減版，點擊任意處觀看</span>
+                            <span id="dy-disp-desc">SuSu 丨 1896 已解鎖完整無碼未刪減版，點擊任意處觀看</span>
                             <span class="dy-tags-inline" id="dy-disp-tags">#心動熱舞 #私密精選</span>
                         </div>
 
@@ -762,7 +762,7 @@
                                     <svg class="dy-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
                                         <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                     </svg>
-                                    <span class="dy-search-text" id="dy-disp-gold-title">猜你想搜 · Laya 獨家完整版合集</span>
+                                    <span class="dy-search-text" id="dy-disp-gold-title">猜你想搜 · SuSu 獨家完整版合集</span>
                                 </div>
                                 <span class="dy-search-arrow">&gt;</span>
                             </div>
@@ -955,7 +955,7 @@
                                     </span>
                                     <span class="live-laya-brand-pill interactive-elem" id="live-laya-brand-pill" title="按住拖動可自由移位 · 單擊切換下一條 · 雙擊直接編輯文字">
                                         <span class="live-laya-logo-box" id="live-laya-logo-box">
-                                            <img src="Laya2.png" class="live-laya-mini-logo" id="live-laya-mini-logo" alt="Laya">
+                                            <img src="SuSu.png" class="live-laya-mini-logo" id="live-laya-mini-logo" alt="SuSu">
                                         </span>
                                         <span class="live-brand-ticker-viewport" id="live-brand-ticker-viewport">
                                             <span class="live-brand-ticker-track anim-shimmer" id="live-laya-brand-txt" data-text="限時福利">限時福利</span>
@@ -1008,7 +1008,7 @@
                             <!-- 三、禮物進場提示條：左側真人圓頭像 + 用戶名 + 送禮文案 + 專屬禮物圖標 + 大號連擊數字（每次彈出不同頭像/禮物/主題） -->
                             <div class="live-gift-combo-slot" id="live-gift-combo-slot">
                                 <div class="live-gift-combo-banner interactive-elem" id="live-gift-combo-banner" title="單擊隨機切換下一位真人送禮 · 雙擊原地編輯禮物彈窗內容">
-                                    <img src="Laya.png" class="live-gift-sender-av" id="live-gift-sender-av" alt="送禮頭像" title="點擊更換送禮真人頭像">
+                                    <img src="SuSu.png" class="live-gift-sender-av" id="live-gift-sender-av" alt="送禮頭像" title="點擊更換送禮真人頭像">
                                     <div class="live-gift-meta">
                                         <span class="live-gift-sender" id="live-gift-sender-name">皓哥</span>
                                         <span class="live-gift-desc" id="live-gift-desc-txt">送 嘉年華</span>
@@ -1022,9 +1022,9 @@
                                 <div class="live-sys-notice interactive-elem" id="live-sys-notice" title="單擊隨機切換提示語 · 雙擊直接修改文字">
                                     <span id="live-sys-notice-txt">歡迎來到直播間！嚴禁未成年人直播或打賞消費。理性消費，謹防網絡詐騙。</span>
                                 </div>
-                                <div class="live-room-welcome interactive-elem" id="live-room-welcome" title="單擊隨機切換歡迎語 · 雙擊直接修改「Laya 官方精選直播間...」這段話">
+                                <div class="live-room-welcome interactive-elem" id="live-room-welcome" title="單擊隨機切換歡迎語 · 雙擊直接修改「SuSu 官方精選直播間...」這段話">
                                     <span class="live-welcome-icon" id="live-welcome-icon">🎧</span>
-                                    <span id="live-room-welcome-txt">Laya 官方精選直播間，點關注不迷路，歡迎來到我的直播間！</span>
+                                    <span id="live-room-welcome-txt">SuSu 官方精選直播間，點關注不迷路，歡迎來到我的直播間！</span>
                                 </div>
                                 <!-- 四、滾動彈幕列表（左側：藍牌+橙牌+紅管字牌 | 中間：彩色/彩虹用戶名+冒號+白字彈幕 | 右側：紫色飄心） -->
                                 <div class="live-chat-list" id="live-chat-list"></div>
@@ -1234,8 +1234,8 @@
                             <svg width="15" height="11" viewBox="0 0 16 12" fill="#fff">
                                 <path d="M8 9.6a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8zm-3.6-1.9a5.2 5.2 0 017.2 0l1.2-1.3a7 7 0 00-9.6 0l1.2 1.3zm-2.7-2.7a9 9 0 0112.6 0l1.3-1.3a10.8 10.8 0 00-15.2 0l1.3 1.3z"/>
                             </svg>
-                            <span class="dy-sb-laya-notif-wrap dyl-sb-laya-wrap interactive-elem" id="dyl-sb-laya-wrap" title="单击循环切换 Laya 状态栏小图标样式">
-                                <img src="Laya.png" class="dy-sb-laya-notif-icon" id="dyl-sb-laya-icon" alt="Laya">
+                            <span class="dy-sb-laya-notif-wrap dyl-sb-laya-wrap interactive-elem" id="dyl-sb-laya-wrap" title="单击循环切换 SuSu 状态栏小图标样式">
+                                <img src="SuSu.png" class="dy-sb-laya-notif-icon" id="dyl-sb-laya-icon" alt="SuSu">
                             </span>
                             <div class="dy-sb-notifs dyl-sb-notifs interactive-elem" id="dyl-sb-notifs" title="点击随机切换状态栏软件通知图标"></div>
                         </div>
@@ -1256,7 +1256,7 @@
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                             </button>
                             <div class="dyl-title-scroll">
-                                <span class="dyl-title-text" id="dyl-disp-title">Laya</span>
+                                <span class="dyl-title-text" id="dyl-disp-title">SuSu</span>
                                 <span class="dyl-title-expand interactive-elem" id="dyl-btn-expand">展开</span>
                             </div>
                             <div class="dyl-top-actions" id="dyl-wrap-top-actions">
@@ -1271,8 +1271,8 @@
 
                         <!-- 左上角作者信息条 -->
                         <div class="dyl-author-pill" id="dyl-wrap-author">
-                            <img src="Laya.png" class="dyl-author-avatar" id="dyl-disp-avatar" alt="Avatar">
-                            <span class="dyl-author-name" id="dyl-disp-author">Laya</span>
+                            <img src="SuSu.png" class="dyl-author-avatar" id="dyl-disp-avatar" alt="Avatar">
+                            <span class="dyl-author-name" id="dyl-disp-author">SuSu</span>
                             <button class="dyl-follow-btn interactive-elem" id="dyl-btn-follow">＋</button>
                         </div>
                     </div>
@@ -1654,21 +1654,21 @@
             </div>
             <div class="form-row">
                 <label>快速切换当前使用的自带 Logo 图标：</label>
-                <select id="sel-logo-version" style="background:#151821; font-weight:700; color:#c084fc;">
-                    <option value="Laya2.png" selected>🟣 自带紫色图标 (Laya2.png · 默认)</option>
-                    <option value="Laya.png">🔵 自带蓝色图标 (Laya.png)</option>
+                <select id="sel-logo-version" style="background:#151821; font-weight:700; color:#38bdf8;">
+                    <option value="Laya2.png" selected>🔵 自带 SuSu 官方图标 (默认)</option>
+                    <option value="Laya.png">💠 自带 SuSu 备用图标</option>
                 </select>
             </div>
             <div class="form-row">
                 <label style="color:#8b9bb4;">可选：如需替换成其他图标可自由上传 (不上传则默认用自带图标)：</label>
                 <div style="display: flex; gap: 6px; margin-top: 2px;">
                     <input type="file" id="up-logo-1" accept="image/*" style="display: none;">
-                    <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="document.getElementById('up-logo-1').click()">🔵 自定义蓝标</button>
+                    <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="document.getElementById('up-logo-1').click()">🔵 自定义图标1</button>
                     
                     <input type="file" id="up-logo-2" accept="image/*" style="display: none;">
-                    <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="document.getElementById('up-logo-2').click()">🟣 自定义紫标</button>
+                    <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="document.getElementById('up-logo-2').click()">💠 自定义图标2</button>
 
-                    <button class="btn btn-secondary btn-sm" id="btn-reset-builtin-logo" title="恢复系统自带的 Laya.png / Laya2.png">恢复自带</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-reset-builtin-logo" title="恢复系统自带的 SuSu 官方图标">恢复自带</button>
                 </div>
             </div>
             <div class="form-row" style="margin-top: 4px;">
@@ -1792,7 +1792,7 @@
                         </label>
                     </div>
                     <div class="switch-tile">
-                        <span>Laya 品牌徽章</span>
+                        <span>SuSu 品牌徽章</span>
                         <label class="ios-toggle">
                             <input type="checkbox" id="sw-laya-badge" checked>
                             <span class="slider-round"></span>
@@ -1867,7 +1867,7 @@
                 <div class="form-grid-2">
                     <div class="form-row">
                         <label>主标题文案</label>
-                        <input type="text" id="in-title" value="Laya暗號：1896">
+                        <input type="text" id="in-title" value="SuSu暗號：1896">
                     </div>
                     <div class="form-row">
                         <label>在看人数文案</label>
@@ -1877,7 +1877,7 @@
                 <div class="form-grid-2">
                     <div class="form-row">
                         <label>品牌徽章文字</label>
-                        <input type="text" id="in-laya-label" value="Laya 獨家私密視頻">
+                        <input type="text" id="in-laya-label" value="SuSu 獨家私密視頻">
                     </div>
                     <div class="form-row">
                         <label>免费通道文字</label>
@@ -2036,8 +2036,8 @@
                     </select>
                 </div>
                 <div class="form-row">
-                    <label>主标题文字 (默认 Laya-1896)</label>
-                    <input type="text" id="in-m-main-title" value="Laya-1896">
+                    <label>主标题文字 (默认 SuSu-1896)</label>
+                    <input type="text" id="in-m-main-title" value="SuSu-1896">
                 </div>
                 <div class="form-row">
                     <label>副标题状态文字</label>
@@ -2107,8 +2107,8 @@
                     <label>选择当前呈现风格：</label>
                     <select id="sel-mobile-skin" style="background:#151821; font-weight:700; color:#5dade2;">
                         <option value="douyin">📱 抖音原生短视频风格</option>
-                        <option value="laya">💎 Laya 官方原生交友社区风格</option>
-                        <option value="laya-app" selected>🌸 Laya app 端风格</option>
+                        <option value="laya">💎 SuSu 官方原生交友社区风格</option>
+                        <option value="laya-app" selected>🌸 SuSu app 端风格</option>
                     </select>
                 </div>
             </div>
@@ -2362,13 +2362,13 @@
                 <!-- ★ 需求三：最上面通知栏（状态栏）Laya 小图标独立定制面板（支持单击图标循环切换、可视化点选与自定义上传） -->
                 <div class="form-row sb-laya-cfg-card" id="box-dy-sb-laya-cfg">
                     <div class="sb-laya-cfg-head">
-                        <span class="sb-laya-cfg-title">🟣 状态栏 Laya 小图标 <small>(单击画面图标即可换样式)</small></span>
+                        <span class="sb-laya-cfg-title">🔵 状态栏 SuSu 小图标 <small>(单击画面图标即可换样式)</small></span>
                         <div style="display:inline-flex; align-items:center; gap:6px;">
-                            <button type="button" class="sub-mini-act" id="btn-dy-sb-laya-cycle" style="padding:2px 8px;" title="点击切换到下一个 Laya 状态栏小图标样式">🔄 换样式</button>
+                            <button type="button" class="sub-mini-act" id="btn-dy-sb-laya-cycle" style="padding:2px 8px;" title="点击切换到下一个 SuSu 状态栏小图标样式">🔄 换样式</button>
                             <input type="file" id="up-dy-sb-laya-custom" accept="image/*" style="display:none;">
                             <button type="button" class="sub-mini-act" id="btn-dy-sb-laya-upload" style="padding:2px 8px;" title="上传自定义状态栏小图标">📁 上传</button>
-                            <button type="button" class="sub-mini-act" id="btn-dy-sb-laya-reset" style="padding:2px 7px;" title="重置通知栏 Laya 小图标的大小与位置">↺ 重置</button>
-                            <label class="ios-toggle" title="显示或隐藏顶部通知栏 Laya 小图标">
+                            <button type="button" class="sub-mini-act" id="btn-dy-sb-laya-reset" style="padding:2px 7px;" title="重置通知栏 SuSu 小图标的大小与位置">↺ 重置</button>
+                            <label class="ios-toggle" title="显示或隐藏顶部通知栏 SuSu 小图标">
                                 <input type="checkbox" id="sw-dy-sb-laya-icon" checked>
                                 <span class="slider-round"></span>
                             </label>
@@ -2379,13 +2379,13 @@
                         <div class="form-row" style="margin:0;">
                             <label style="font-size:11px;">图标样式选择</label>
                             <select id="sel-dy-sb-laya-logo">
-                                <option value="Laya2.png" selected>🟣 Laya 官方紫圆标 (默认)</option>
-                                <option value="Laya.png">🔵 Laya 经典蓝圆标</option>
-                                <option value="laya-mono-white">🤍 Laya 极简纯白通知标</option>
-                                <option value="laya-blue">💠 Laya 霓虹电光蓝标</option>
-                                <option value="laya-gold">🟡 Laya 尊享黑金标</option>
-                                <option value="laya-pink">💗 Laya 绯红直播标</option>
-                                <option value="laya-bell">🔔 Laya 消息铃铛角标</option>
+                                <option value="Laya2.png" selected>🔵 SuSu 官方图标 (默认)</option>
+                                <option value="Laya.png">💠 SuSu 备用图标</option>
+                                <option value="laya-mono-white">🤍 SuSu 极简纯白通知标</option>
+                                <option value="laya-blue">💠 SuSu 霓虹电光蓝标</option>
+                                <option value="laya-gold">🟡 SuSu 尊享黑金标</option>
+                                <option value="laya-pink">💗 SuSu 绯红直播标</option>
+                                <option value="laya-bell">🔔 SuSu 消息铃铛角标</option>
                                 <option value="custom">📁 自定义上传图标</option>
                             </select>
                         </div>
@@ -2432,7 +2432,7 @@
             <div class="panel-card" id="card-dy-fullscreen" style="border: 1px solid rgba(56, 189, 248, 0.35);">
                 <div class="card-header">
                     <span>📺 全屏观看与横竖取景设置</span>
-                    <span class="badge-tip">默认 Laya</span>
+                    <span class="badge-tip">默认 SuSu</span>
                 </div>
                 <div style="display:flex; gap:8px; margin-bottom:4px;">
                     <button class="btn btn-primary btn-sm" id="btn-enter-dy-fullscreen" style="flex:1;">🔄 进入全屏观看模式</button>
@@ -2440,13 +2440,13 @@
                 </div>
                 <div class="form-row">
                     <label style="color:#38bdf8; font-weight:700;">✏️ 全屏观看 · 左上角剧集/片名标题 (直接在此输入)</label>
-                    <input type="text" id="inp-dy-lf-title" class="text-input" value="Laya" placeholder="输入左上角剧集/片名，默认 Laya">
+                    <input type="text" id="inp-dy-lf-title" class="text-input" value="SuSu" placeholder="输入左上角剧集/片名，默认 SuSu">
                 </div>
                 <div class="form-grid-2">
                     <div class="form-row">
                         <label>左上角作者昵称 <a href="javascript:void(0)" id="btn-random-lf-brand-link" style="color:#5dade2; text-decoration:none; margin-left:2px;">🎲随机</a></label>
                         <div class="input-with-dice">
-                            <input type="text" id="inp-dy-lf-brand" class="text-input" value="Laya" placeholder="默认 Laya">
+                            <input type="text" id="inp-dy-lf-brand" class="text-input" value="SuSu" placeholder="默认 SuSu">
                             <button type="button" class="btn-inline-dice" id="btn-random-lf-brand" title="点击随机切换英文或繁体中文昵称">🎲</button>
                         </div>
                     </div>
@@ -2810,7 +2810,7 @@
                         <div class="form-row" style="margin:0;">
                             <label style="font-size:11px;">编辑标签文字 (多条用 | 分隔支持轮播)</label>
                             <div class="input-with-dice" style="gap:4px;">
-                                <input type="text" id="in-live-brand-tag" value="限時福利 | Laya 精選 | 獨家未刪減 | 今晚9點開播 | 新人必看" placeholder="多条用 | 或逗号分隔，支持轮播">
+                                <input type="text" id="in-live-brand-tag" value="限時福利 | SuSu 精選 | 獨家未刪減 | 今晚9點開播 | 新人必看" placeholder="多条用 | 或逗号分隔，支持轮播">
                                 <button type="button" class="btn-inline-dice" id="btn-live-add-brand-topic" title="新增一条滚动话题标签" style="font-size:12px; font-weight:800; color:#a7f3d0;">＋</button>
                                 <button type="button" class="btn-inline-dice" id="btn-live-rand-brand-tag-btn" title="随机切换一组热门滚动话题">🎲</button>
                             </div>
@@ -2905,7 +2905,7 @@
                         <div style="display:flex; gap:10px; font-size:11.5px;">
                             <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; margin:0; color:#cbd5e1;">
                                 <input type="checkbox" id="sw-live-show-welcome" checked>
-                                <span>显示「Laya官方精选...」欢迎语</span>
+                                <span>显示「SuSu官方精选...」欢迎语</span>
                             </label>
                             <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; margin:0; color:#cbd5e1;">
                                 <input type="checkbox" id="sw-live-show-notice" checked>
@@ -2914,9 +2914,9 @@
                         </div>
                     </div>
                     <div class="form-row" style="margin-bottom:5px;">
-                        <label>🎧 直播间欢迎语 (即「Laya 官方精選直播間...」那段话) <a href="javascript:void(0)" id="btn-live-rand-welcome" style="color:#c084fc; text-decoration:none; margin-left:4px;">🎲随机换一句</a></label>
+                        <label>🎧 直播间欢迎语 (即「SuSu 官方精選直播間...」那段话) <a href="javascript:void(0)" id="btn-live-rand-welcome" style="color:#c084fc; text-decoration:none; margin-left:4px;">🎲随机换一句</a></label>
                         <div class="input-with-dice">
-                            <input type="text" id="in-live-welcome-txt" value="Laya 官方精選直播間，點關注不迷路，歡迎來到我的直播間！" placeholder="输入自定义直播间欢迎语...">
+                            <input type="text" id="in-live-welcome-txt" value="SuSu 官方精選直播間，點關注不迷路，歡迎來到我的直播間！" placeholder="输入自定义直播间欢迎语...">
                             <button type="button" class="btn-inline-dice" id="btn-live-rand-welcome-btn" title="随机切换直播间欢迎语">🎲</button>
                         </div>
                     </div>
@@ -3452,7 +3452,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                 </div>
                 <div class="switch-grid">
                     <div class="switch-tile highlight-tile">
-                        <span>✨ Laya 精选内容标</span>
+                        <span>✨ SuSu 精选内容标</span>
                         <label class="ios-toggle">
                             <input type="checkbox" id="sw-dy-featured" checked>
                             <span class="slider-round"></span>
@@ -3487,7 +3487,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                         </label>
                     </div>
                     <div class="switch-tile">
-                        <span>顶部导航栏 (抖音/Laya)</span>
+                        <span>顶部导航栏 (抖音/SuSu)</span>
                         <label class="ios-toggle">
                             <input type="checkbox" id="sw-dy-top-nav" checked>
                             <span class="slider-round"></span>
@@ -3554,7 +3554,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                 <div class="form-row">
                     <label>作者账号昵称 (支持英文或繁体中文，点骰子直接换名字)</label>
                     <div class="input-with-dice">
-                        <input type="text" id="in-dy-author" value="@Laya 视频">
+                        <input type="text" id="in-dy-author" value="@SuSu 视频">
                         <button type="button" class="btn-inline-dice" id="btn-random-dy-author" title="点击随机切换英文或繁体中文作者昵称">🎲</button>
                     </div>
                 </div>
@@ -3573,7 +3573,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                 </div>
                 <div class="form-row">
                     <label>作品文案说明 (右侧简体编辑，左侧画面自动显示繁体)</label>
-                    <textarea id="in-dy-desc">Laya 丨 1896 已解锁完整无码未删减版，点击任意处观看</textarea>
+                    <textarea id="in-dy-desc">SuSu 丨 1896 已解锁完整无码未删减版，点击任意处观看</textarea>
                 </div>
                 <div class="form-row">
                     <label>热门标签 (Tags)</label>
@@ -3600,8 +3600,8 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                     <input type="text" id="in-dy-campaign" value="作者声明：虚构演绎，仅供娱乐" placeholder="输入简体中文即可，左侧画面自动转为繁体">
                 </div>
                 <div class="form-row">
-                    <label>✨ Laya 精选内容徽章文字</label>
-                    <input type="text" id="in-dy-featured-title" value="Laya 精选内容">
+                    <label>✨ SuSu 精选内容徽章文字</label>
+                    <input type="text" id="in-dy-featured-title" value="SuSu 精选内容">
                 </div>
                 <div class="form-row">
                     <label>🔥 上升热点标题词</label>
@@ -3624,7 +3624,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                             <option value="热门搜索">热门搜索 ·</option>
                             <option value="none">不加前缀</option>
                         </select>
-                        <input type="text" id="in-dy-gold-title" value="猜你想搜 · Laya 独家完整版合集" style="flex: 1;">
+                        <input type="text" id="in-dy-gold-title" value="猜你想搜 · SuSu 独家完整版合集" style="flex: 1;">
                     </div>
                 </div>
             </div>
@@ -3902,7 +3902,7 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
                             💥 【剧情高能爆点组】
                         </button>
                         <button class="btn btn-secondary btn-preset-load" data-preset="traffic" style="justify-content: flex-start; font-size:11px; padding: 6px 10px;">
-                            👑 【Laya暗号特权引流组】
+                            👑 【SuSu暗号特权引流组】
                         </button>
                     </div>
                 </div>
@@ -3994,12 +3994,12 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
     </div>
 </main>
 
-<script src="logos.js?v=20261114_v65"></script>
-<script src="player.js?v=20261114_v65"></script>
-<script src="danmaku.js?v=20261114_v65"></script>
-<script src="app.js?v=20261114_v65"></script>
+<script src="logos.js?v=20261209_v66"></script>
+<script src="player.js?v=20261209_v66"></script>
+<script src="danmaku.js?v=20261209_v66"></script>
+<script src="app.js?v=20261209_v66"></script>
 <script>
-    // 自动迁移旧版 "4K-Laya-8669" 缓存为独立的 [4K 徽标] + [Laya-1896]
+    // 自动迁移旧版 "4K-Laya-8669" / "Laya-1896" 缓存为独立的 [4K 徽标] + [SuSu-1896]
     window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             const inMain = document.getElementById('in-m-main-title');
@@ -4008,9 +4008,9 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
             const dispBadge = document.getElementById('m-disp-res-badge');
             const selBadge = document.getElementById('sel-m-res-badge');
 
-            if (inMain && (inMain.value === '4K-Laya-8669' || !inMain.value)) {
-                inMain.value = 'Laya-1896';
-                if (dispMain) dispMain.textContent = 'Laya-1896';
+            if (inMain && (inMain.value === '4K-Laya-8669' || inMain.value === 'Laya-1896' || !inMain.value)) {
+                inMain.value = 'SuSu-1896';
+                if (dispMain) dispMain.textContent = 'SuSu-1896';
             }
             if (swBadge && dispBadge) {
                 swBadge.checked = true;

@@ -650,10 +650,18 @@ window.switchRightTab = function (mode, opts) {
         avatarObs.observe(dyAvatarImg, { attributes: true, attributeFilter: ['src'] });
     }
 
-    // 默认直接使用自带的 window.LOCAL_LOGOS (Laya.png / Laya2.png)，若用户主动上传过自定义图标则优先用用户的
+    // ★ V66 品牌焕新一次性自动迁移：清理旧版残留自定义图标缓存，确保所有浏览器打开即 100% 呈现最新 SuSu 官方图片 Logo
+    if (localStorage.getItem('LAYA_TO_SUSU_LOGO_V66') !== '1') {
+        localStorage.removeItem('LAYA_CUSTOM_LOGO_1');
+        localStorage.removeItem('LAYA_CUSTOM_LOGO_2');
+        localStorage.setItem('LAYA_TO_SUSU_LOGO_V66', '1');
+    }
+
+    // 默认直接使用自带的 window.LOCAL_LOGOS (SuSu.png / Laya.png / Laya2.png)，若用户主动上传过自定义图标则优先用用户的
     const customLogoDB = {
-        'Laya.png': localStorage.getItem('LAYA_CUSTOM_LOGO_1') || (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya.png']) || 'Laya.png',
-        'Laya2.png': localStorage.getItem('LAYA_CUSTOM_LOGO_2') || (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya2.png']) || 'Laya2.png',
+        'SuSu.png': localStorage.getItem('LAYA_CUSTOM_LOGO_2') || (window.LOCAL_LOGOS && window.LOCAL_LOGOS['SuSu.png']) || 'SuSu.png',
+        'Laya.png': localStorage.getItem('LAYA_CUSTOM_LOGO_1') || (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya.png']) || 'SuSu.png',
+        'Laya2.png': localStorage.getItem('LAYA_CUSTOM_LOGO_2') || (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya2.png']) || 'SuSu.png',
         'custom_sb': localStorage.getItem('LAYA_CUSTOM_SB_ICON') || ''
     };
 
@@ -661,13 +669,13 @@ window.switchRightTab = function (mode, opts) {
     const sbSyntheticBadgeCache = new Map();
 
     const SB_LAYA_PRESET_META = [
-        { key: 'Laya2.png', shortLabel: '官方紫标', fullLabel: '🟣 Laya 官方紫圆标' },
-        { key: 'Laya.png', shortLabel: '经典蓝标', fullLabel: '🔵 Laya 经典蓝圆标' },
-        { key: 'laya-mono-white', shortLabel: '纯白标', fullLabel: '🤍 Laya 极简纯白通知标' },
-        { key: 'laya-blue', shortLabel: '电光蓝', fullLabel: '💠 Laya 霓虹电光蓝标' },
-        { key: 'laya-gold', shortLabel: '黑金标', fullLabel: '🟡 Laya 尊享黑金标' },
-        { key: 'laya-pink', shortLabel: '绯红标', fullLabel: '💗 Laya 绯红直播标' },
-        { key: 'laya-bell', shortLabel: '铃铛标', fullLabel: '🔔 Laya 消息铃铛角标' },
+        { key: 'Laya2.png', shortLabel: '官方图标', fullLabel: '🔵 SuSu 官方图标' },
+        { key: 'Laya.png', shortLabel: '备用图标', fullLabel: '💠 SuSu 备用图标' },
+        { key: 'laya-mono-white', shortLabel: '纯白标', fullLabel: '🤍 SuSu 极简纯白通知标' },
+        { key: 'laya-blue', shortLabel: '电光蓝', fullLabel: '💠 SuSu 霓虹电光蓝标' },
+        { key: 'laya-gold', shortLabel: '黑金标', fullLabel: '🟡 SuSu 尊享黑金标' },
+        { key: 'laya-pink', shortLabel: '绯红标', fullLabel: '💗 SuSu 绯红直播标' },
+        { key: 'laya-bell', shortLabel: '铃铛标', fullLabel: '🔔 SuSu 消息铃铛角标' },
         { key: 'custom', shortLabel: '自定义', fullLabel: '📁 自定义上传小图标' }
     ];
 
@@ -695,11 +703,10 @@ window.switchRightTab = function (mode, opts) {
             cx.fill();
             cx.globalCompositeOperation = 'destination-out';
             cx.fillStyle = '#000';
-            cx.fillRect(20, 16, 8, 30);
-            cx.fillRect(20, 38, 23, 8);
-            cx.beginPath();
-            cx.arc(41, 21, 4.5, 0, Math.PI * 2);
-            cx.fill();
+            cx.font = '900 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            cx.textAlign = 'center';
+            cx.textBaseline = 'middle';
+            cx.fillText('S', 32, 34);
             cx.globalCompositeOperation = 'source-over';
         } else if (styleKey === 'laya-blue') {
             const g = cx.createLinearGradient(6, 6, 58, 58);
@@ -709,12 +716,10 @@ window.switchRightTab = function (mode, opts) {
             cx.fillStyle = g;
             cx.fill();
             cx.fillStyle = '#ffffff';
-            cx.fillRect(20, 16, 8.5, 30);
-            cx.fillRect(20, 37.5, 23, 8.5);
-            cx.beginPath();
-            cx.arc(42, 21, 4.5, 0, Math.PI * 2);
-            cx.fillStyle = '#bae6fd';
-            cx.fill();
+            cx.font = '900 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            cx.textAlign = 'center';
+            cx.textBaseline = 'middle';
+            cx.fillText('S', 32, 34);
         } else if (styleKey === 'laya-gold') {
             drawRoundedRectPath(cx, 5, 5, 54, 54, 15);
             cx.fillStyle = '#18181b';
@@ -726,11 +731,10 @@ window.switchRightTab = function (mode, opts) {
             gg.addColorStop(0, '#fef08a');
             gg.addColorStop(1, '#f59e0b');
             cx.fillStyle = gg;
-            cx.fillRect(20, 16, 8.5, 30);
-            cx.fillRect(20, 37.5, 23, 8.5);
-            cx.beginPath();
-            cx.arc(42, 21, 4.2, 0, Math.PI * 2);
-            cx.fill();
+            cx.font = '900 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            cx.textAlign = 'center';
+            cx.textBaseline = 'middle';
+            cx.fillText('S', 32, 34);
         } else if (styleKey === 'laya-pink') {
             const gp = cx.createLinearGradient(6, 6, 58, 58);
             gp.addColorStop(0, '#fb7185');
@@ -821,7 +825,7 @@ window.switchRightTab = function (mode, opts) {
 
     function getStatusBarLayaIconSrc(styleKey, forExport = false) {
         const k = styleKey || 'Laya2.png';
-        if (k === 'Laya.png' || k === 'Laya2.png') {
+        if (k === 'SuSu.png' || k === 'Laya.png' || k === 'Laya2.png') {
             return forExport ? getActiveLogoSrc(k) : getFastPreviewLogoSrc(k);
         }
         if (k === 'custom') {
@@ -875,7 +879,7 @@ window.switchRightTab = function (mode, opts) {
                 if (typeof renderDyStatusBar === 'function') renderDyStatusBar();
             }
             applyLogoVersion(nextVer);
-            window.showToast(nextVer === 'Laya2.png' ? '🟣 已切换为：自带紫色图标 (Laya2.png)' : '🔵 已切换为：自带蓝色图标 (Laya.png)');
+            window.showToast(nextVer === 'Laya2.png' ? '🔵 已切换为：自带 SuSu 官方图标' : '💠 已切换为：自带 SuSu 备用图标');
         });
     }
 
@@ -923,11 +927,12 @@ window.switchRightTab = function (mode, opts) {
             logoFastThumbCache.clear();
             localStorage.removeItem('LAYA_CUSTOM_LOGO_1');
             localStorage.removeItem('LAYA_CUSTOM_LOGO_2');
-            customLogoDB['Laya.png'] = (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya.png']) || 'Laya.png';
-            customLogoDB['Laya2.png'] = (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya2.png']) || 'Laya2.png';
-            applyLogoVersion(selLogoVersion ? selLogoVersion.value : 'Laya.png');
+            customLogoDB['SuSu.png'] = (window.LOCAL_LOGOS && window.LOCAL_LOGOS['SuSu.png']) || 'SuSu.png';
+            customLogoDB['Laya.png'] = (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya.png']) || 'SuSu.png';
+            customLogoDB['Laya2.png'] = (window.LOCAL_LOGOS && window.LOCAL_LOGOS['Laya2.png']) || 'SuSu.png';
+            applyLogoVersion(selLogoVersion ? selLogoVersion.value : 'Laya2.png');
             if (typeof renderDyStatusBar === 'function') renderDyStatusBar();
-            window.showToast('✨ 已恢复系统自带的官方 Logo 图标！');
+            window.showToast('✨ 已恢复系统自带的 SuSu 官方图标！');
         });
     }
 
@@ -1199,7 +1204,7 @@ window.switchRightTab = function (mode, opts) {
     }
 
     const dispBotRes = document.getElementById('disp-bot-res');
-    const resOptions = ['原畫 1080P 60幀 ▾', 'Laya 藍光 4K ▾', '4K 120P 極致 ▾', '超清 720P ▾'];
+    const resOptions = ['原畫 1080P 60幀 ▾', 'SuSu 藍光 4K ▾', '4K 120P 極致 ▾', '超清 720P ▾'];
     let resIdx = 0;
     if (dispBotRes) {
         dispBotRes.addEventListener('click', () => {
@@ -1793,7 +1798,7 @@ window.switchRightTab = function (mode, opts) {
 
     function makeFallbackAvatarSvg(seedStr, nameStr) {
         let hash = 0;
-        const s = String(seedStr || nameStr || 'Laya');
+        const s = String(seedStr || nameStr || 'SuSu');
         for (let i = 0; i < s.length; i++) hash = ((hash << 5) - hash) + s.charCodeAt(i);
         const palettes = [
             ['#ff758c', '#ff7eb3'], ['#4facfe', '#00f2fe'], ['#43e97b', '#38f9d7'],
@@ -2126,7 +2131,7 @@ window.switchRightTab = function (mode, opts) {
         list: [],
 
         getAuthorNameStage() {
-            const raw = (document.getElementById('in-dy-author')?.value || '@Laya 視頻').replace(/^@/, '').trim() || 'Laya 視頻';
+            const raw = (document.getElementById('in-dy-author')?.value || '@SuSu 視頻').replace(/^@/, '').trim() || 'SuSu 視頻';
             return typeof window.toStageTrad === 'function' ? window.toStageTrad(raw) : raw;
         },
 
@@ -5331,8 +5336,8 @@ window.switchRightTab = function (mode, opts) {
             applyMobileSkin(val);
             const labelMap = {
                 'douyin': '📱 已切换为：抖音原生短视频风格',
-                'laya': '💎 已切换为：Laya 官方社区风格',
-                'laya-app': '🌸 已切换为：Laya app 端风格'
+                'laya': '💎 已切换为：SuSu 官方社区风格',
+                'laya-app': '🌸 已切换为：SuSu app 端风格'
             };
             window.showToast(labelMap[val] || labelMap['douyin']);
         });
@@ -6360,7 +6365,7 @@ window.switchRightTab = function (mode, opts) {
             if (inDySbLayaY) inDySbLayaY.value = '0';
             renderDyStatusBar();
             triggerSaveStorage();
-            window.showToast('↺ 已重置通知栏 Laya 小图标为默认紫色官方标');
+            window.showToast('↺ 已重置通知栏 SuSu 小图标为默认官方标');
         });
     }
 
@@ -6811,7 +6816,7 @@ window.switchRightTab = function (mode, opts) {
     function extractSearchKeywordBody(rawStr) {
         return String(rawStr || '')
             .replace(/^(猜你想搜|相关搜索|相關搜索|大家都在搜|热门搜索|熱門搜索)\s*[·•:：-]\s*/, '')
-            .trim() || 'Laya 独家完整版合集';
+            .trim() || 'SuSu 独家完整版合集';
     }
 
     if (selDySearchPrefix && inDyGoldTitle && dyDispGoldTitle) {
@@ -6858,7 +6863,7 @@ window.switchRightTab = function (mode, opts) {
             if (typeof window.switchRightTab === 'function') window.switchRightTab('dy');
             inDyFeaturedTitle.focus();
             inDyFeaturedTitle.select();
-            window.showToast('✨ 请在右侧编辑「Laya 精选内容」徽章文字');
+            window.showToast('✨ 请在右侧编辑「SuSu 精选内容」徽章文字');
         });
     }
 
@@ -9026,13 +9031,29 @@ window.switchRightTab = function (mode, opts) {
                 'sel-dy-sb-laya-logo', 'sw-dy-sb-laya-icon'
             ]);
 
+            // ★ V66 品牌全面焕新迁移：将浏览器旧缓存中所有遗留的 Laya 文案与状态栏小图标平滑升级为 SuSu 官方品牌与图标
+            if (localStorage.getItem('LAYA_TO_SUSU_REBRAND_V66') !== '1') {
+                if (data.inputs && typeof data.inputs === 'object') {
+                    Object.keys(data.inputs).forEach(k => {
+                        if (typeof data.inputs[k] === 'string' && /laya/i.test(data.inputs[k])) {
+                            data.inputs[k] = data.inputs[k].replace(/Laya/gi, 'SuSu');
+                        }
+                    });
+                }
+                if (!data.selects) data.selects = {};
+                if (data.selects['sel-dy-sb-laya-logo'] !== 'custom') {
+                    data.selects['sel-dy-sb-laya-logo'] = 'Laya2.png';
+                }
+                localStorage.setItem('LAYA_TO_SUSU_REBRAND_V66', '1');
+            }
+
             if (data.inputs) {
                 // ★ V39 跨电脑全量同步迁移：自动清理其他电脑浏览器中残留的旧版直播间与底栏红点缓存（如「小鹿同學」「54.3萬」「高顏值精選」「粉絲螢光棒」「消息 3」）
                 if (!localStorage.getItem('LAYA_BETA_V39_FRESH_SYNC')) {
                     if (data.inputs['in-dy-msg-count'] === '3') data.inputs['in-dy-msg-count'] = '99+';
                     if (data.inputs['in-live-host-name'] === '小鹿同學') data.inputs['in-live-host-name'] = '小王小王';
                     if (data.inputs['in-live-viewers-text'] === '54.3萬') data.inputs['in-live-viewers-text'] = '10.2萬';
-                    if (data.inputs['in-live-brand-tag'] === '高顏值精選') data.inputs['in-live-brand-tag'] = 'Laya 精選';
+                    if (data.inputs['in-live-brand-tag'] === '高顏值精選') data.inputs['in-live-brand-tag'] = 'SuSu 精選';
                     if (data.inputs['in-live-gift-name'] === '揮舞 粉絲螢光棒') data.inputs['in-live-gift-name'] = '送 嘉年華';
                     if (data.inputs['in-live-gift-count'] === 'x99') data.inputs['in-live-gift-count'] = 'x9';
                     localStorage.setItem('LAYA_BETA_V39_FRESH_SYNC', '1');
@@ -9474,17 +9495,10 @@ window.switchRightTab = function (mode, opts) {
                 }
             }
 
-            // 6) 状态栏 Laya 小图标样式（若未上传自定义图标，也在多款紫色/精致官方小图标间轻量轮换，保持新鲜感）
+            // 6) 状态栏 SuSu 小图标样式（默认固定展示最新 SuSu 官方图片 Logo，除非用户主动选择了自定义上传图标）
             let nextLayaKey = selDySbLayaLogo ? selDySbLayaLogo.value : 'Laya2.png';
             if (selDySbLayaLogo && (!swDySbLayaIcon || swDySbLayaIcon.checked) && nextLayaKey !== 'custom') {
-                const presetKeys = SB_LAYA_PRESET_META.map(m => m.key).filter(k => k !== 'custom');
-                if (presetKeys.length > 1) {
-                    guard = 0;
-                    do {
-                        nextLayaKey = presetKeys[Math.floor(Math.random() * presetKeys.length)];
-                    } while (nextLayaKey === prevState.layaKey && guard++ < 15);
-                    selDySbLayaLogo.value = nextLayaKey;
-                }
+                selDySbLayaLogo.value = 'Laya2.png';
             }
 
             // 7) 真实多软件通知图标（X、Ins、短信、WhatsApp、TG、LINE、Gmail、微信等）每次刷新随机换一套 1~3 个，绝不重样！
@@ -9770,7 +9784,7 @@ window.switchRightTab = function (mode, opts) {
         const rawDyAvSrc = dyAvatarImg
             ? (dyAvatarImg.getAttribute('data-export-src') || dyAvatarImg.getAttribute('src') || dyAvatarImg.src || '')
             : '';
-        const avatarSrc = (rawDyAvSrc && !rawDyAvSrc.endsWith('Laya.png') && !rawDyAvSrc.endsWith('Laya2.png'))
+        const avatarSrc = (rawDyAvSrc && !rawDyAvSrc.endsWith('Laya.png') && !rawDyAvSrc.endsWith('Laya2.png') && !rawDyAvSrc.endsWith('SuSu.png'))
             ? rawDyAvSrc
             : activeRealSrc;
         const clonedAvatar = clonedDoc.getElementById('dy-avatar-img');
@@ -10581,7 +10595,7 @@ window.switchRightTab = function (mode, opts) {
                         const blobUrl = URL.createObjectURL(blob);
                         const link = document.createElement('a');
                         link.style.display = 'none';
-                        link.download = `Laya_Screenshot_${Date.now()}.png`;
+                        link.download = `SuSu_Screenshot_${Date.now()}.png`;
                         link.href = blobUrl;
                         document.body.appendChild(link);
                         link.click();
@@ -11555,7 +11569,7 @@ window.switchRightTab = function (mode, opts) {
                                 const link = document.createElement('a');
                                 link.style.display = 'none';
                                 const modeTag = isPort ? 'MobilePort' : (isDyLand ? 'DouyinFullLand' : (isLand ? 'MobileCinema' : 'WebPC'));
-                                link.download = `Laya_${modeTag}_H264_${TARGET_FPS}fps_${Date.now()}.mp4`;
+                                link.download = `SuSu_${modeTag}_H264_${TARGET_FPS}fps_${Date.now()}.mp4`;
                                 link.href = downloadUrl;
                                 document.body.appendChild(link);
                                 link.click();
@@ -11919,7 +11933,7 @@ window.switchRightTab = function (mode, opts) {
                     const link = document.createElement('a');
                     link.style.display = 'none';
                     const modeTag = isPort ? 'MobilePort' : (isDyLand ? 'DouyinFullLand' : (isLand ? 'MobileCinema' : 'WebPC'));
-                    link.download = `Laya_${modeTag}_1080P_30fps_${Date.now()}.${selectedFormat.ext}`;
+                    link.download = `SuSu_${modeTag}_1080P_30fps_${Date.now()}.${selectedFormat.ext}`;
                     link.href = downloadUrl;
                     document.body.appendChild(link);
                     link.click();
@@ -13792,7 +13806,7 @@ window.switchRightTab = function (mode, opts) {
         if (liveGiftSenderAv) {
             const curSrc = liveGiftSenderAv.getAttribute('src') || '';
             const notRealYet = liveGiftSenderAv.dataset.hasRealHumanAv !== 'true';
-            if (changeAvatar || notRealYet || !curSrc || curSrc.includes('Laya')) {
+            if (changeAvatar || notRealYet || !curSrc || curSrc.includes('Laya') || curSrc.includes('SuSu')) {
                 pickNextRealHumanGiftAvatar(userTxt);
             }
         }
@@ -15449,9 +15463,9 @@ window.switchRightTab = function (mode, opts) {
        ★ 需求二：直播间顶部「限时福利+Logo」标签区全维度定制（文字编辑/位置拖动/字号/外框宽高/轮播与8种炫彩动画可开关）
        ========================================================================== */
     const liveBrandTopicGroupPresets = [
-        ['限時福利', 'Laya 精選', '獨家未刪減', '今晚9點開播', '新人必看'],
+        ['限時福利', 'SuSu 精選', '獨家未刪減', '今晚9點開播', '新人必看'],
         ['限時福利', '高能名場面', '全場最高能', '點關注不迷路', '寵粉福袋中'],
-        ['限時福利', 'Laya 獨播', '深夜陪伴局', '高清無水印', '前排領福利'],
+        ['限時福利', 'SuSu 獨播', '深夜陪伴局', '高清無水印', '前排領福利'],
         ['限時福利', '官方精選', '主播才藝秀', '互動抽大獎', '每晚準時見']
     ];
     const liveSquareTagPresets = ['直播廣場', '熱門直播', '同城直播', '更多直播', '精選頻道', '發現更多'];
@@ -15481,7 +15495,7 @@ window.switchRightTab = function (mode, opts) {
         'anim-typewriter', 'anim-wave', 'anim-bounce', 'anim-spin', 'anim-fade'
     ];
 
-    let liveBrandTopicsList = ['限時福利', 'Laya 精選', '獨家未刪減', '今晚9點開播', '新人必看'];
+    let liveBrandTopicsList = ['限時福利', 'SuSu 精選', '獨家未刪減', '今晚9點開播', '新人必看'];
     let liveBrandTopicCursor = 0;
     let liveBrandTickerTimer = null;
 
@@ -15536,7 +15550,7 @@ window.switchRightTab = function (mode, opts) {
             .split(/\s*[|｜,，、/\n]+\s*/)
             .map(s => s.trim())
             .filter(Boolean);
-        return parts.length > 0 ? parts : ['限時福利', 'Laya 精選', '獨家未刪減', '今晚9點開播', '新人必看'];
+        return parts.length > 0 ? parts : ['限時福利', 'SuSu 精選', '獨家未刪減', '今晚9點開播', '新人必看'];
     }
 
     function renderLiveBrandTopicChipsUI() {
@@ -15585,9 +15599,9 @@ window.switchRightTab = function (mode, opts) {
     function updateStageBrandTickerActiveText(animateSlide = true) {
         if (!liveLayaBrandTxt) return;
         if (!Array.isArray(liveBrandTopicsList) || liveBrandTopicsList.length === 0) {
-            liveBrandTopicsList = ['Laya 精選'];
+            liveBrandTopicsList = ['SuSu 精選'];
         }
-        const activeTxt = liveBrandTopicsList[liveBrandTopicCursor % liveBrandTopicsList.length] || 'Laya 精選';
+        const activeTxt = liveBrandTopicsList[liveBrandTopicCursor % liveBrandTopicsList.length] || 'SuSu 精選';
         const stageTradTxt = typeof window.toStageTrad === 'function' ? window.toStageTrad(activeTxt) : activeTxt;
 
         liveLayaBrandTxt.textContent = stageTradTxt;
@@ -15690,7 +15704,7 @@ window.switchRightTab = function (mode, opts) {
     if (inLiveBrandTag) {
         inLiveBrandTag.addEventListener('input', () => {
             markFieldUserModified('in-live-brand-tag');
-            applyLiveBrandTagDisplay(inLiveBrandTag.value.trim() || 'Laya 精選', true);
+            applyLiveBrandTagDisplay(inLiveBrandTag.value.trim() || 'SuSu 精選', true);
         });
     }
     if (btnLiveAddBrandTopic) {
@@ -15858,11 +15872,11 @@ window.switchRightTab = function (mode, opts) {
 
     // ★ 公屏上方「Laya 官方精選直播間，點關注不迷路...」欢迎语 & 顶部绿色系统提示语：支持右侧自定义修改、随机切换、勾选隐藏、以及手机画面单击随机/双击原地编辑
     const liveWelcomePresets = [
-        'Laya 官方精選直播間，點關注不迷路，歡迎來到我的直播間！',
+        'SuSu 官方精選直播間，點關注不迷路，歡迎來到我的直播間！',
         '歡迎新進直播間的寶寶們，點點右上角關注，精彩馬上開始！',
         '高顏值才藝現場直播中，喜歡主播的點個關注亮個粉絲燈牌～',
         '晚上好呀家人們！新來的朋友點關注不迷路，公屏扣1有驚喜！',
-        'Laya 認證熱門直播間，感謝各位大哥大姐的支持與陪伴！',
+        'SuSu 認證熱門直播間，感謝各位大哥大姐的支持與陪伴！',
         '正在直播精彩內容，點擊左上方關注主播，每天準時開播不走散！',
         '歡迎來到本場直播間，喜歡的家人們多點點讚，右下角愛心走一走！'
     ];
@@ -15874,7 +15888,7 @@ window.switchRightTab = function (mode, opts) {
     ];
 
     function applyLiveWelcomeDisplay(val) {
-        const cleanVal = String(val || '').trim() || 'Laya 官方精選直播間，點關注不迷路，歡迎來到我的直播間！';
+        const cleanVal = String(val || '').trim() || 'SuSu 官方精選直播間，點關注不迷路，歡迎來到我的直播間！';
         if (liveRoomWelcomeTxt) liveRoomWelcomeTxt.textContent = cleanVal;
         if (inLiveWelcomeTxt && document.activeElement !== inLiveWelcomeTxt) {
             inLiveWelcomeTxt.value = cleanVal;
@@ -17265,8 +17279,8 @@ window.switchRightTab = function (mode, opts) {
             const styleRules = `核心要求：1.【內容要長一點、真實自然】每條彈幕正文請寫 12~28 個字左右的完整口語長句（像海外華人老哥下班看直播隨口聊天的自然句子，不要兩三個字敷衍，也絕不准寫排比句或AI套話，絕對禁用：氛圍感拉滿、治癒系天花板、絕絕子、yyds、狠狠愛住、一整個拿捏住、太頂了、直接封神）；2.【名字必須 85% 以上為海外華人男性且100%不重名】每一條的觀眾暱稱都必須完全不同，且至少 85% 是北美/澳洲/新馬/港澳台/歐洲日韓的海外華人男性日常網名（如：溫哥華老陳、多倫多志豪、灣區Jason哥、吉隆坡阿強、悉尼老林、台北信義阿哲、紐約法拉盛強哥 等風格，但必須新創，不要照抄示例），最多 15% 女性網名；3.表情只允許從以下抖音黃臉小表情中少量挑選且絕不重複（😊 😁 😄 😂 🤣 🤦 😳 😘 🤗 🙏 👏 😭 😢 😅 😲 😡 😴 👍 👌 💪 👀 🐮 🫶 ❤️ 🌹 🎁 🎆 🍺 ☕），嚴禁🔥🎉💕💖等彩色符號；4.以「純文字長句」與「長句+單個黃臉表情」為主；5.全部繁體中文，每行一條無序號，只輸出這 ${chunkSize} 行（${cmtCnt} 條「暱稱：長句彈幕」+ ${joinCnt} 條「暱稱 來了」）。6.${blacklistNote}${secretRulePrompt}`;
 
             const promptText = (frames && frames.length > 0)
-                ? `你是Laya海外華人直播間的真實觀眾彈幕生成助手。觀察直播畫面截圖（主播：${hostName}，參考信息：${contextText || '日常直播'}，批次：${randSeed}），結合畫面細節生成 ${chunkSize} 條不重複的真實長句公屏內容。${styleRules}`
-                : `你是Laya海外華人直播間的真實觀眾彈幕生成助手。根據直播間信息（主播：${hostName}，參考主題：${contextText || '日常直播'}，批次：${randSeed}），生成 ${chunkSize} 條不重複的真實長句公屏內容。${styleRules}`;
+                ? `你是SuSu海外華人直播間的真實觀眾彈幕生成助手。觀察直播畫面截圖（主播：${hostName}，參考信息：${contextText || '日常直播'}，批次：${randSeed}），結合畫面細節生成 ${chunkSize} 條不重複的真實長句公屏內容。${styleRules}`
+                : `你是SuSu海外華人直播間的真實觀眾彈幕生成助手。根據直播間信息（主播：${hostName}，參考主題：${contextText || '日常直播'}，批次：${randSeed}），生成 ${chunkSize} 條不重複的真實長句公屏內容。${styleRules}`;
 
             // 1. Google Gemini 3.8 Flash API Key
             if (apiKey && (/^(AIza|AQ\.)/i.test(apiKey))) {
@@ -17992,7 +18006,7 @@ window.switchRightTab = function (mode, opts) {
             for (let i = 0; i < 4; i++) {
                 setTimeout(spawnSingleLiveHeart, i * 110);
             }
-            window.showToast('🎁 已彈出下一條 Laya 禮物進場提示！');
+            window.showToast('🎁 已彈出下一條 SuSu 禮物進場提示！');
         });
     }
     if (liveBotBtnShare) {
@@ -19820,7 +19834,7 @@ window.switchRightTab = function (mode, opts) {
     applyLiveHostNameDisplay(inLiveHostName ? inLiveHostName.value : '溫哥華小鹿');
     applyLiveHostLikesDisplay((inLiveHostId && inLiveHostId.value !== '8888') ? inLiveHostId.value : '25.6萬');
     applyLiveViewersDisplay((inLiveViewersText && inLiveViewersText.value !== '1000') ? inLiveViewersText.value : '10.2萬', null);
-    applyLiveBrandTagDisplay(inLiveBrandTag ? inLiveBrandTag.value : 'Laya 精選 | 獨家未刪減 | 今晚9點開播 | 新人必看 | 限時福利');
+    applyLiveBrandTagDisplay(inLiveBrandTag ? inLiveBrandTag.value : 'SuSu 精選 | 獨家未刪減 | 今晚9點開播 | 新人必看 | 限時福利');
     applyLiveSquareTagDisplay(inLiveSquareTag ? inLiveSquareTag.value : '直播廣場');
     applyLiveWelcomeDisplay(inLiveWelcomeTxt ? inLiveWelcomeTxt.value : '');
     applyLiveNoticeDisplay(inLiveNoticeTxt ? inLiveNoticeTxt.value : '');
