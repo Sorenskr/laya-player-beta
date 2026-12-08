@@ -19971,21 +19971,27 @@ window.switchRightTab = function (mode, opts) {
         function syncStageVolumeRailPosition() {
             if (!stageVolRailEl || !stageEl || !boxEl) return;
             if (stageVolRailEl.classList.contains('is-export-hidden')) return;
-            const stageRect = stageEl.getBoundingClientRect();
-            const boxRect = boxEl.getBoundingClientRect();
-            if (!stageRect.width || !stageRect.height || !boxRect.width || !boxRect.height) return;
-            const stageW = stageRect.width;
-            const stageH = stageRect.height;
-            // 紧贴视频画面右侧外缘 4px（普段 4px 细条距视频右缘约 22px，鼠标碰触展开 38px 胶囊时恰贴视频右缘不遮挡画面）
-            const idealLeft = Math.round(boxRect.right - stageRect.left + 4);
+            const stageW = stageEl.clientWidth || stageEl.getBoundingClientRect().width;
+            const stageH = stageEl.clientHeight || stageEl.getBoundingClientRect().height;
+            if (!stageW || !stageH) return;
+            // 直接基于当前模式的终态尺寸与缩放矩阵计算右侧边缘，彻底免疫切换横竖屏时 0.14s~0.25s CSS 过渡动画导致的中间态偏移
+            const isPortMode = boxEl.classList.contains('mode-mobile-port');
+            const targetBaseW = isPortMode ? 366 : 1040;
+            const targetBaseH = isPortMode ? 650 : 585;
+            const zoomScale = Math.round(stageZoomPct) / 100;
+            const totalScale = Number((stageFitScale * zoomScale).toFixed(4));
+            const finalRight = (stageW / 2) + Math.round(stagePanX) + ((targetBaseW * totalScale) / 2);
+            const finalCenterY = (stageH / 2) + Math.round(stagePanY);
+            // 紧贴视频画面右侧外缘 4px（平时 4px 细条距视频右缘约 22px，鼠标碰触展开 38px 胶囊时恰贴视频右缘绝不遮挡画面）
+            const idealLeft = Math.round(finalRight + 4);
             const clampedLeft = Math.min(Math.max(8, idealLeft), Math.max(8, stageW - 44));
-            const idealCenterY = Math.round((boxRect.top - stageRect.top) + (boxRect.height / 2));
-            const clampedTop = Math.min(Math.max(102, idealCenterY), Math.max(102, stageH - 102));
+            const clampedTop = Math.min(Math.max(102, Math.round(finalCenterY)), Math.max(102, stageH - 102));
             stageVolRailEl.style.right = 'auto';
             stageVolRailEl.style.left = `${clampedLeft}px`;
             stageVolRailEl.style.top = `${clampedTop}px`;
         }
         window.syncStageVolumeRailPosition = syncStageVolumeRailPosition;
+        boxEl.addEventListener('transitionend', syncStageVolumeRailPosition);
 
         function applyBoxTransformNow() {
             if (boxEl.classList.contains('stage-mag-export-suspend')) {
@@ -20009,8 +20015,9 @@ window.switchRightTab = function (mode, opts) {
             }
             const stageW = stageEl.clientWidth || Math.max(600, (window.innerWidth || 1440) - 540);
             const stageH = stageEl.clientHeight || Math.max(620, (window.innerHeight || 920) - 104);
-            const baseW = boxEl.offsetWidth || (boxEl.classList.contains('mode-mobile-port') ? 366 : 1040);
-            const baseH = boxEl.offsetHeight || (boxEl.classList.contains('mode-mobile-port') ? 650 : 585);
+            const isPortMode = boxEl.classList.contains('mode-mobile-port');
+            const baseW = isPortMode ? 366 : 1040;
+            const baseH = isPortMode ? 650 : 585;
             if (baseW <= 0 || baseH <= 0) return;
 
             // 预留右侧音量调节细条空间，确保 16:9 横屏与 9:16 竖屏下视频右侧均能完整容纳伸缩音量条
@@ -20018,7 +20025,7 @@ window.switchRightTab = function (mode, opts) {
             const padY = 6;
             const availW = Math.max(180, stageW - padX);
             const availH = Math.max(180, stageH - padY);
-            const nextFit = Math.max(0.45, Math.min(2.6, Math.min(availW / baseW, availH / baseH)));
+            const nextFit = Math.max(0.32, Math.min(2.6, Math.min(availW / baseW, availH / baseH)));
             stageFitScale = Number(nextFit.toFixed(4));
             boxEl.style.setProperty('--stage-fit-scale', String(stageFitScale));
             applyBoxTransformNow();
