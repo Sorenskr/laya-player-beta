@@ -21845,11 +21845,12 @@ var qrcodegen_default = qrcodegen;
             };
 
             const keyQuery = secret ? ('?k=' + encodeURIComponent(secret)) : '';
+            const isSameOriginShanchuan = (window.location && /(^|\.)shanchuan\.win$/i.test(window.location.hostname || ''));
 
             // 分支 A：中小文件 (<= 3.8MB，如超清 PNG 截图或短视频) -> 单次直传
             if (totalSize <= SC_CHUNK_THRESHOLD) {
-                // 1) 优先尝试 Cloudflare R2 预签名一跳直传
-                if (preSignedEntry && preSignedEntry.putUrl && preSignedEntry.publicUrl) {
+                // 1) 同源环境下尝试 Cloudflare R2 预签名一跳直传；跨站环境直接走零预检损耗的单往返 /blob?autoPatch=1 极速通道（0 跨域报错、1 次请求同时落盘+激活！）
+                if (isSameOriginShanchuan && preSignedEntry && preSignedEntry.putUrl && preSignedEntry.publicUrl) {
                     try {
                         await xhrPutWithProgress(
                             preSignedEntry.putUrl,
@@ -21906,32 +21907,34 @@ var qrcodegen_default = qrcodegen;
             const chunkLoaded = new Array(chunkTotal).fill(0);
             const completedChunks = [];
 
-            // 尝试批量申请 R2 预签名分片直传 URL
+            // 仅在同源环境批量申请 R2 预签名分片直传 URL；跨站环境直接走 3.5MB x 6 路并发 /blob 高速流式直写（零 R2 跨域预检拦截报错）
             let r2BatchTokens = {};
-            try {
-                const targets = [];
-                for (let idx = 0; idx < chunkTotal; idx++) {
-                    const start = idx * SC_CHUNK_SIZE;
-                    const end = Math.min(totalSize, start + SC_CHUNK_SIZE);
-                    targets.push({
-                        key: String(idx),
-                        pathname: 'transfers/' + transferId + '/' + itemId + '_p' + idx + '.' + ext,
-                        size: end - start
-                    });
-                }
-                const tokRes = await fetch(baseUrl + '/api/transfer/upload-token', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'r2-presign-batch', targets }),
-                    signal
-                });
-                if (tokRes.ok) {
-                    const tokJson = await tokRes.json();
-                    if (tokJson && tokJson.mode === 'r2' && tokJson.tokens) {
-                        r2BatchTokens = tokJson.tokens;
+            if (isSameOriginShanchuan) {
+                try {
+                    const targets = [];
+                    for (let idx = 0; idx < chunkTotal; idx++) {
+                        const start = idx * SC_CHUNK_SIZE;
+                        const end = Math.min(totalSize, start + SC_CHUNK_SIZE);
+                        targets.push({
+                            key: String(idx),
+                            pathname: 'transfers/' + transferId + '/' + itemId + '_p' + idx + '.' + ext,
+                            size: end - start
+                        });
                     }
-                }
-            } catch (_e) {}
+                    const tokRes = await fetch(baseUrl + '/api/transfer/upload-token', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'r2-presign-batch', targets }),
+                        signal
+                    });
+                    if (tokRes.ok) {
+                        const tokJson = await tokRes.json();
+                        if (tokJson && tokJson.mode === 'r2' && tokJson.tokens) {
+                            r2BatchTokens = tokJson.tokens;
+                        }
+                    }
+                } catch (_e) {}
+            }
 
             let nextChunkCursor = 0;
             let forceServerRelay = false;
