@@ -1735,6 +1735,7 @@ window.PlayerEngine = {
         if (txtMBuffer) txtMBuffer.textContent = widthStr;
     }
 
+    let __lastRefreshedTimeSig = '';
     function refreshTimeUI(overrideCurSec = null) {
         const baseStart = window.PlayerEngine.timeToSec(inStartTime ? inStartTime.value : '00:04:07');
         const clipSpan = getActiveClipSpanSec();
@@ -1743,17 +1744,25 @@ window.PlayerEngine = {
         const s = (overrideCurSec !== null && isFinite(overrideCurSec))
             ? Math.max(0, Math.floor(overrideCurSec))
             : baseStart;
+        const nextSig = `${s}|${t}|${baseStart}|${clipSpan}`;
+        if (nextSig === __lastRefreshedTimeSig) return;
+        __lastRefreshedTimeSig = nextSig;
+
         if (dispTime) {
-            dispTime.textContent = `${window.PlayerEngine.secToTime(s)} / ${window.PlayerEngine.secToTime(t)}`;
+            const nextTxt = `${window.PlayerEngine.secToTime(s)} / ${window.PlayerEngine.secToTime(t)}`;
+            if (dispTime.textContent !== nextTxt) dispTime.textContent = nextTxt;
         }
         if (mDispTime) {
-            mDispTime.textContent = `${window.PlayerEngine.secToShortTime(s)} / ${window.PlayerEngine.secToShortTime(t)}`;
+            const nextShort = `${window.PlayerEngine.secToShortTime(s)} / ${window.PlayerEngine.secToShortTime(t)}`;
+            if (mDispTime.textContent !== nextShort) mDispTime.textContent = nextShort;
         }
         if (dylDispCur) {
-            dylDispCur.textContent = window.PlayerEngine.formatVirtualTimeForDyl(s, t);
+            const nextCur = window.PlayerEngine.formatVirtualTimeForDyl(s, t);
+            if (dylDispCur.textContent !== nextCur) dylDispCur.textContent = nextCur;
         }
         if (dylDispDur) {
-            dylDispDur.textContent = window.PlayerEngine.formatVirtualTimeForDyl(t, t);
+            const nextDur = window.PlayerEngine.formatVirtualTimeForDyl(t, t);
+            if (dylDispDur.textContent !== nextDur) dylDispDur.textContent = nextDur;
         }
         updateVirtualRangeHintUI(baseStart, t);
     }
@@ -2053,9 +2062,23 @@ window.PlayerEngine = {
             previewProgRafId = null;
             return;
         }
+        // 标签页切到后台且非导出录制时，自动挂起 60fps UI 进度帧循环，零空转省 CPU/GPU
+        if (document.hidden) {
+            previewProgRafId = null;
+            return;
+        }
         syncPreviewVideoProgress();
         previewProgRafId = requestAnimationFrame(tickPreviewProgressRaf);
     }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && window.PlayerEngine.isVideoMode && previewVideo && !previewVideo.paused && !window.__isExportRecording) {
+            syncPreviewVideoProgress();
+            if (!previewProgRafId) {
+                previewProgRafId = requestAnimationFrame(tickPreviewProgressRaf);
+            }
+        }
+    });
 
     previewVideo.addEventListener('play', () => {
         window.PlayerEngine._stoppedAtClipEnd = false;

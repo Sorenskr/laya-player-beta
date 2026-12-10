@@ -54,29 +54,35 @@ body {
 }
 
 .toast {
-    background: rgba(14, 17, 24, 0.95);
+    background: rgba(14, 18, 28, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #ffffff;
-    padding: 4px 11px;
+    padding: 6px 14px;
     border-radius: 999px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.2px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    white-space: nowrap;
-    border-radius: 6px;
     font-size: 12.5px;
     font-weight: 600;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     opacity: 0;
-    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-    transform: translateY(-10px);
+    transform: translateY(-12px) scale(0.96);
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .toast.show {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+}
+
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+}
+
+.toast.toast-bump {
+    transform: translateY(0) scale(1.035);
 }
 
 .interactive-elem {
@@ -102,7 +108,8 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 16px;
+    gap: 10px;
+    padding: 0 14px;
     z-index: 50;
     flex-shrink: 0;
 }
@@ -113,6 +120,8 @@ header {
     font-weight: 700;
     font-size: 14.5px;
     color: #fff;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .brand-logo {
@@ -127,10 +136,61 @@ header {
 .nav-actions {
     display: flex;
     align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 2px 0;
+}
+
+.nav-actions::-webkit-scrollbar {
+    display: none;
 }
 
 .nav-actions > * {
-    margin-left: 8px;
+    margin-left: 0;
+    flex-shrink: 0;
+}
+
+@media (max-width: 1640px) {
+    header {
+        padding: 0 10px;
+        gap: 8px;
+    }
+    .brand {
+        font-size: 13.5px;
+    }
+    .nav-actions {
+        gap: 5px;
+    }
+    .nav-actions .btn {
+        padding: 5px 9px;
+        font-size: 11.5px;
+    }
+    .nav-actions .record-group select {
+        padding: 4px 5px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 1440px) {
+    .brand {
+        font-size: 12.8px;
+    }
+    .brand-logo {
+        width: 25px;
+        height: 25px;
+        margin-right: 6px;
+    }
+    .nav-actions {
+        gap: 4px;
+    }
+    .nav-actions .btn {
+        padding: 5px 7px;
+        font-size: 11px;
+    }
 }
 
 .record-group {
@@ -265,6 +325,15 @@ main {
     margin-bottom: 6px;
     z-index: 5;
     flex-shrink: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.viewport-tabs::-webkit-scrollbar {
+    display: none;
 }
 
 .tab-btn {
@@ -272,17 +341,42 @@ main {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    border-radius: 5px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
     margin: 0 2px;
-    transition: 0.15s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+@media (max-width: 1540px) {
+    .tab-btn {
+        padding: 5px 9px;
+        font-size: 11.2px;
+        margin: 0 1px;
+    }
+    .stage-top-ctrl-btn {
+        padding: 5px 8px;
+        font-size: 11.2px;
+        margin: 0 1px;
+    }
+}
+
+.tab-btn:hover:not(.active) {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn:active {
+    transform: scale(0.97);
 }
 
 .tab-btn.active {
-    background: var(--primary);
+    background: linear-gradient(135deg, #2563eb, var(--primary));
     color: #fff;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.38);
 }
 
 .viewport-tabs-sep {
@@ -3438,10 +3532,26 @@ main {
     z-index: 9999;
     display: none;
     flex-direction: column;
+    animation: fsModalFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fullscreen-preview-modal.show {
     display: flex;
+}
+
+.fullscreen-preview-modal.is-closing {
+    animation: fsModalFadeOut 0.16s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes fsModalFadeIn {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fsModalFadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.985); }
 }
 
 .preview-modal-header {
@@ -10259,7 +10369,71 @@ input[type="range"] {
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
-/* 闪传大图扫码弹窗遮罩与主体 */
+/* ★ 闪传官方金标：下载二维码附近醒目的一键直达入口 */
+.sc-official-gold-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    object-fit: contain;
+    border-radius: 4px;
+    filter: drop-shadow(0 1px 3px rgba(251, 191, 36, 0.42));
+}
+
+.btn-sc-gold-entry {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(251, 191, 36, 0.58) !important;
+    background: linear-gradient(135deg, rgba(45, 31, 8, 0.95) 0%, rgba(78, 50, 9, 0.92) 55%, rgba(41, 28, 7, 0.96) 100%) !important;
+    color: #fef08a !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+}
+
+.btn-sc-gold-entry::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 75%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.24), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.48s ease;
+    pointer-events: none;
+}
+
+.btn-sc-gold-entry:hover {
+    transform: translateY(-1px);
+    border-color: rgba(253, 224, 71, 0.92) !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.46), 0 0 0 1px rgba(253, 224, 71, 0.26);
+    color: #fffbeb !important;
+    filter: brightness(1.08);
+}
+
+.btn-sc-gold-entry:hover::after {
+    left: 135%;
+}
+
+.btn-sc-gold-entry .sc-gold-ext-mark {
+    font-size: 11px;
+    color: #fbbf24;
+    font-weight: 800;
+    transition: transform 0.16s ease;
+}
+
+.btn-sc-gold-entry:hover .sc-gold-ext-mark {
+    transform: translate(1.5px, -1.5px);
+}
+
+/* 闪传大图扫码弹窗遮罩与主体（含丝滑双向进退场阻尼动画） */
 .shanchuan-qr-modal {
     position: fixed;
     inset: 0;
@@ -10280,17 +10454,40 @@ input[type="range"] {
     background: rgba(3, 7, 18, 0.78);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    animation: scBackdropIn 0.2s ease;
+}
+
+.shanchuan-qr-modal.is-closing {
+    pointer-events: none;
+}
+
+.shanchuan-qr-modal.is-closing .sc-qr-backdrop {
+    animation: scBackdropOut 0.16s ease forwards;
+}
+
+.shanchuan-qr-modal.is-closing .sc-qr-dialog {
+    animation: scModalPopOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes scBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scBackdropOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
 .sc-qr-dialog {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 472px;
+    max-width: 478px;
     max-height: 94vh;
     overflow-y: auto;
     border-radius: 24px;
-    padding: 18px 20px 16px;
+    padding: 17px 20px 15px;
     background: linear-gradient(165deg, rgba(13, 21, 38, 0.96) 0%, rgba(7, 12, 24, 0.98) 100%);
     border: 1px solid rgba(56, 189, 248, 0.34);
     box-shadow: 0 26px 70px rgba(0, 0, 0, 0.82), 0 0 40px rgba(6, 182, 212, 0.18);
@@ -10301,9 +10498,53 @@ input[type="range"] {
     animation: scModalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.sc-qr-dialog.is-dragover {
+    border-color: rgba(251, 191, 36, 0.85);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(251, 191, 36, 0.35);
+}
+
 @keyframes scModalPopIn {
     from { opacity: 0; transform: scale(0.94) translateY(10px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes scModalPopOut {
+    from { opacity: 1; transform: scale(1) translateY(0); }
+    to { opacity: 0; transform: scale(0.95) translateY(8px); }
+}
+
+/* 拖拽文件进入扫码弹窗时的高亮遮罩 */
+.sc-drop-overlay {
+    position: absolute;
+    inset: 8px;
+    z-index: 25;
+    border-radius: 18px;
+    border: 2px dashed rgba(251, 191, 36, 0.85);
+    background: rgba(7, 13, 28, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+    text-align: center;
+}
+
+.sc-qr-dialog.is-dragover .sc-drop-overlay {
+    display: flex;
+}
+
+.sc-drop-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fef08a;
+}
+
+.sc-drop-sub {
+    font-size: 12px;
+    color: #cbd5e1;
 }
 
 .sc-qr-top-head {
@@ -10350,6 +10591,50 @@ input[type="range"] {
 
 .sc-qr-domain-pill:hover {
     background: rgba(6, 182, 212, 0.28);
+}
+
+.sc-head-gold-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+}
+
+.sc-qr-head-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sc-qr-tool-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(15, 23, 42, 0.78);
+    color: #bae6fd;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.sc-qr-tool-btn:hover {
+    background: rgba(14, 165, 233, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #ffffff;
+}
+
+.sc-qr-tool-btn.sc-qr-cancel-btn {
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(127, 29, 29, 0.36);
+    color: #fecaca;
+}
+
+.sc-qr-tool-btn.sc-qr-cancel-btn:hover {
+    background: rgba(239, 68, 68, 0.32);
+    border-color: rgba(248, 113, 113, 0.78);
+    color: #ffffff;
 }
 
 .sc-qr-close-btn {
@@ -10518,7 +10803,90 @@ input[type="range"] {
     background: radial-gradient(circle, rgba(34, 211, 238, 0.30) 0%, rgba(14, 165, 233, 0.14) 52%, transparent 74%);
     filter: blur(14px);
     pointer-events: none;
+    transition: background 0.35s ease;
     animation: scBreathPulse 3.2s ease-in-out infinite;
+}
+
+.sc-qr-stage.is-upload-done .sc-qr-breath-glow {
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.34) 0%, rgba(16, 185, 129, 0.16) 52%, transparent 74%);
+}
+
+/* ★ 二维码正下方黄金视觉区：[闪传官方金标] 闪传 · 点此访问 shanchuan.win 传输其他文件 ↗ 醒目胶囊入口 */
+.sc-official-gold-capsule {
+    position: relative;
+    overflow: hidden;
+    margin: 2px 0 9px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+    text-decoration: none !important;
+    background: linear-gradient(135deg, rgba(54, 36, 7, 0.92) 0%, rgba(88, 56, 9, 0.88) 50%, rgba(45, 30, 7, 0.94) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    box-shadow: 0 6px 20px -4px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.sc-official-gold-capsule::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.22), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+.sc-official-gold-capsule:hover {
+    transform: translateY(-1.5px) scale(1.01);
+    border-color: rgba(253, 224, 71, 0.95);
+    box-shadow: 0 10px 26px -4px rgba(245, 158, 11, 0.52), 0 0 0 1px rgba(253, 224, 71, 0.28);
+    filter: brightness(1.08);
+}
+
+.sc-official-gold-capsule:hover::after {
+    left: 135%;
+}
+
+.sc-official-gold-capsule .sc-gold-brand-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde047;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.sc-official-gold-capsule .sc-gold-sep {
+    color: rgba(253, 224, 71, 0.65);
+    font-weight: 700;
+}
+
+.sc-official-gold-capsule .sc-gold-cta-text {
+    font-size: 12.2px;
+    font-weight: 700;
+    color: #fef9c3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sc-official-gold-capsule .sc-gold-cta-arrow {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fbbf24;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+
+.sc-official-gold-capsule:hover .sc-gold-cta-arrow {
+    transform: translate(2px, -2px);
 }
 
 @keyframes scBreathPulse {

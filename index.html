@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>SuSu 播放器 · 全真机录屏与截图工作台</title>
     <!-- 浏览器标签页图标 (上传到 GitHub Pages 后不再显示地球图标) -->
-    <link rel="icon" href="favicon.png?v=20261209_v67" type="image/png">
+    <link rel="icon" href="favicon.png?v=20261210_v69" type="image/png">
     <!-- 引入官方原生级字体（异步非阻塞加载，首屏优先使用本机苹方/微软雅黑/思源系统字体秒开，绝不拖慢首屏） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261209_v67">
+    <link rel="stylesheet" href="style.css?v=20261210_v69">
     <style>
         /* ====== 内置加固样式：彻底解决右侧卡片并排歪斜与画质徽标/中央按键美化 ====== */
         .sidebar .tab-panel.active {
@@ -218,6 +218,11 @@
                 <span>扫码</span>
             </button>
         </div>
+        <a href="https://shanchuan.win" target="_blank" rel="noopener" class="btn btn-sc-gold-entry" id="btn-header-shanchuan" title="一键直达闪传官网 shanchuan.win（支持电脑与手机极速互传任意大文件、视频、图片与文字）">
+            <img src="shanchuan-icon.png?v=20261210_v69" class="sc-official-gold-icon" alt="闪传" width="16" height="16">
+            <span>闪传</span>
+            <span class="sc-gold-ext-mark">↗</span>
+        </a>
         <button class="btn btn-theme-toggle" id="btn-toggle-theme" title="切换日间/夜间模式（对全部 4 种模式预览与截图/录屏导出生效）">
             <span class="theme-icon" id="theme-toggle-icon">🌙</span>
             <span class="theme-txt" id="theme-toggle-txt">日 / 夜</span>
@@ -1512,6 +1517,11 @@
                         <span>扫码</span>
                     </button>
                 </div>
+                <a href="https://shanchuan.win" target="_blank" rel="noopener" class="btn btn-sc-gold-entry" title="一键直达闪传官网 shanchuan.win 传输其他文件">
+                    <img src="shanchuan-icon.png?v=20261210_v69" class="sc-official-gold-icon" alt="闪传" width="16" height="16">
+                    <span>闪传</span>
+                    <span class="sc-gold-ext-mark">↗</span>
+                </a>
                 <button class="btn btn-secondary" id="btn-close-preview">✕ 退出全屏</button>
             </div>
         </div>
@@ -1526,14 +1536,25 @@
     <!-- ⚡ 闪传 (shanchuan.win) 极速直连大图扫码下载弹窗 -->
     <div class="shanchuan-qr-modal" id="shanchuan-qr-modal" aria-hidden="true">
         <div class="sc-qr-backdrop" id="sc-qr-backdrop"></div>
-        <div class="sc-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="sc-qr-dialog-title">
+        <div class="sc-qr-dialog" id="sc-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="sc-qr-dialog-title">
+            <!-- 拖拽本地图片/视频进入弹窗时的高亮提示遮罩 -->
+            <div class="sc-drop-overlay" id="sc-drop-overlay" aria-hidden="true">
+                <img src="shanchuan-icon.png?v=20261210_v69" class="sc-official-gold-icon sc-drop-gold-icon" alt="闪传" width="38" height="38">
+                <div class="sc-drop-title">松手即可通过「闪传」生成扫码下载二维码</div>
+                <div class="sc-drop-sub">支持任意图片、视频文件混合极速快传</div>
+            </div>
+
             <div class="sc-qr-top-head">
                 <div class="sc-qr-brand-row">
-                    <span class="sc-qr-bolt">⚡</span>
+                    <img src="shanchuan-icon.png?v=20261210_v69" class="sc-official-gold-icon sc-head-gold-icon" alt="闪传" width="24" height="24">
                     <span id="sc-qr-dialog-title">闪传极速扫码下载</span>
-                    <a href="https://shanchuan.win" target="_blank" rel="noopener" class="sc-qr-domain-pill">shanchuan.win</a>
+                    <a href="https://shanchuan.win" target="_blank" rel="noopener" class="sc-qr-domain-pill" title="访问闪传官网 shanchuan.win">shanchuan.win ↗</a>
                 </div>
-                <button type="button" class="sc-qr-close-btn" id="btn-sc-qr-close" title="关闭弹窗 (Esc)">✕</button>
+                <div class="sc-qr-head-tools">
+                    <button type="button" class="sc-qr-tool-btn sc-qr-cancel-btn" id="btn-sc-qr-cancel" style="display: none;" title="停止当前视频合成与上传">⏹️ 取消</button>
+                    <button type="button" class="sc-qr-tool-btn" id="btn-sc-qr-refresh" title="强制重新抓取最新画面并生成全新二维码">🔄 重新生成</button>
+                    <button type="button" class="sc-qr-close-btn" id="btn-sc-qr-close" title="关闭弹窗 (Esc)">✕</button>
+                </div>
             </div>
 
             <!-- 顶部三种快传模式一键切换（截图码 / 视频码 / 文字与自定义文件码） -->
@@ -1548,9 +1569,9 @@
                 <span>顺带附上当前标题与作品文案文字（手机扫码可一键复制文案）</span>
             </label>
 
-            <!-- 自定义文字 / 粘贴图片视频发送面板（点击“传文字 / 其它文件”展开，支持 Ctrl+V 直接粘贴图片/视频/文字） -->
+            <!-- 自定义文字 / 粘贴或拖拽图片视频发送面板 -->
             <div class="sc-custom-panel" id="sc-custom-panel" style="display: none;">
-                <textarea id="in-sc-custom-text" rows="3" placeholder="输入或粘贴要传到手机的文字、链接、文案（也支持直接在此按 Ctrl+V 粘贴截图/视频文件）..."></textarea>
+                <textarea id="in-sc-custom-text" rows="3" placeholder="输入或粘贴要传到手机的文字、链接、文案（也支持直接 Ctrl+V 粘贴或把图片/视频拖入本窗口）..."></textarea>
                 <div class="sc-custom-actions">
                     <input type="file" id="in-sc-custom-files" multiple accept="image/*,video/*" style="display: none;">
                     <button type="button" class="sc-sub-btn" id="btn-sc-pick-files">📁 选择图片/视频</button>
@@ -1560,19 +1581,28 @@
                 </div>
             </div>
 
-            <!-- 核心高对比度大二维码展示区（复刻 shanchuan.win 呼吸光晕 + 260x260 白底静区 + 青蓝激光扫描线） -->
-            <div class="sc-qr-stage">
-                <div class="sc-qr-breath-glow"></div>
+            <!-- 核心高对比度大二维码展示区（复刻 shanchuan.win 呼吸光晕 + 白底静区 + 青蓝激光扫描线） -->
+            <div class="sc-qr-stage" id="sc-qr-stage">
+                <div class="sc-qr-breath-glow" id="sc-qr-breath-glow"></div>
                 <div class="sc-qr-white-card" id="sc-qr-white-card">
                     <div class="sc-qr-svg-box" id="sc-qr-svg-box"></div>
                     <div class="sc-qr-scanline" id="sc-qr-scanline"></div>
                 </div>
             </div>
 
+            <!-- ★ 黄金视觉区：醒目的官方闪传金标品牌直达胶囊入口 -->
+            <a href="https://shanchuan.win" target="_blank" rel="noopener" class="sc-official-gold-capsule" id="sc-official-gold-capsule" title="打开闪传官网 shanchuan.win 极速互传任意其他文件、视频、照片与文字">
+                <img src="shanchuan-icon.png?v=20261210_v69" class="sc-official-gold-icon" alt="闪传" width="18" height="18">
+                <span class="sc-gold-brand-name">闪传</span>
+                <span class="sc-gold-sep">·</span>
+                <span class="sc-gold-cta-text">点此访问 shanchuan.win 传输其他文件</span>
+                <span class="sc-gold-cta-arrow">↗</span>
+            </a>
+
             <div class="sc-scan-guide" id="sc-scan-guide">
                 <span>📱 现在即可用手机相机 / 浏览器 / 微信扫码预览与极速下载</span>
             </div>
-            <div class="sc-summary-txt" id="sc-qr-summary">准备就绪 · 独立加密通道直连 shanchuan.win</div>
+            <div class="sc-summary-txt" id="sc-qr-summary">准备就绪 · 独立加密通道直连 shanchuan.win（支持直接拖入图片/视频快传）</div>
 
             <!-- 二维码正下方：实时合成 & 多线程云端上传进度条 -->
             <div class="sc-prog-card" id="sc-prog-card">
@@ -4100,10 +4130,10 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
     </div>
 </main>
 
-<script src="logos.js?v=20261209_v67"></script>
-<script src="player.js?v=20261209_v67"></script>
-<script src="danmaku.js?v=20261209_v67"></script>
-<script src="app.js?v=20261209_v67"></script>
+<script src="logos.js?v=20261210_v69"></script>
+<script src="player.js?v=20261210_v69"></script>
+<script src="danmaku.js?v=20261210_v69"></script>
+<script src="app.js?v=20261210_v69"></script>
 <script>
     // 自动迁移旧版 "4K-Laya-8669" / "Laya-1896" 缓存为独立的 [4K 徽标] + [SuSu-1896]
     window.addEventListener('DOMContentLoaded', () => {
