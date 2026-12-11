@@ -7,8 +7,10 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>SuSu 播放器 · 全真机录屏与截图工作台</title>
-    <!-- 浏览器标签页图标 (上传到 GitHub Pages 后不再显示地球图标) -->
-    <link rel="icon" href="favicon.png?v=20261211_v72" type="image/png">
+    <!-- 浏览器标签页图标 -->
+    <link rel="icon" href="favicon.png?v=20261212_v73" type="image/png">
+    <link rel="shortcut icon" href="favicon.ico?v=20261212_v73" type="image/x-icon">
+    <link rel="apple-touch-icon" href="favicon.png?v=20261212_v73">
     <!-- 引入官方原生级字体（异步非阻塞加载，首屏优先使用本机苹方/微软雅黑/思源系统字体秒开，绝不拖慢首屏） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,8 +18,8 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261211_v72">
-    <link rel="stylesheet" href="game-hud.css?v=20261211_v72">
+    <link rel="stylesheet" href="style.css?v=20261212_v73">
+    <link rel="stylesheet" href="game-hud.css?v=20261212_v73">
     <style>
         /* ====== 内置加固样式：彻底解决右侧卡片并排歪斜与画质徽标/中央按键美化 ====== */
         .sidebar .tab-panel.active {
@@ -3260,15 +3262,15 @@
                             <button type="button" class="sub-mini-act" id="btn-live-rand-gift-all" style="background:linear-gradient(90deg,#7c3aed,#ec4899); color:#ffffff; border-color:#fde047; font-weight:800;">🚀 立即弹一个</button>
                         </div>
                     </div>
-                    <!-- 礼物独立弹出与连击速度调节栏 (0~10档：0档静止不动，1~3档超级慢，4~10档常速至狂暴) -->
+                    <!-- 礼物连击数字跳动速度调节栏 (0~10档：0档静止关闭，1~10档调节连击跳动频率；停留与间隔秒数由下方专属面板精确控制) -->
                     <div class="form-row" style="margin-bottom:6px; padding:6px 8px; border-radius:7px; background:rgba(15,23,42,0.65); border:1px solid rgba(192,132,252,0.35);">
                         <div class="range-box" style="margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px;">
-                            <label style="margin:0; font-size:11.5px; font-weight:800; color:#f3e8ff;">⚡ 礼物弹出与连击速度 (0档静止不动 · 1~3档超慢 · 10档极速)</label>
+                            <label style="margin:0; font-size:11.5px; font-weight:800; color:#f3e8ff;">⚡ 礼物连击数字跳动速度 (0档静止不动 · 1~3档慢连击 · 10档狂飙连击)</label>
                             <div style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
                                 <button type="button" class="sub-mini-act" id="btn-live-gift-spd-pause" style="padding:1px 7px; font-weight:800; background:rgba(244,63,94,0.25); color:#fecdd3; border-color:rgba(251,113,133,0.55);" title="一键设为 0 档：礼物固定静止不动，不自动轮播">⏸️静止</button>
-                                <button type="button" class="sub-mini-act" id="btn-live-gift-spd-down" style="padding:1px 7px; font-weight:800;" title="放慢礼物弹出与连击速度（最低可至25秒/个或0档静止）">➖慢</button>
-                                <span class="range-value" id="txt-live-gift-speed" style="color:#fde047; font-weight:800;">5档 · 3.5秒/个 (标准)</span>
-                                <button type="button" class="sub-mini-act" id="btn-live-gift-spd-up" style="padding:1px 7px; font-weight:800;" title="加快礼物弹出与连击速度">➕快</button>
+                                <button type="button" class="sub-mini-act" id="btn-live-gift-spd-down" style="padding:1px 7px; font-weight:800;" title="放慢礼物连击跳动速度">➖慢</button>
+                                <span class="range-value" id="txt-live-gift-speed" style="color:#fde047; font-weight:800;">5档 · 连击0.48s/跳 (标准)</span>
+                                <button type="button" class="sub-mini-act" id="btn-live-gift-spd-up" style="padding:1px 7px; font-weight:800;" title="加快礼物连击跳动速度">➕快</button>
                             </div>
                         </div>
                         <input type="range" id="in-live-gift-speed" min="0" max="10" step="1" value="5">
@@ -3298,43 +3300,69 @@
                             </div>
                         </div>
                     </div>
-                    <!-- ★ 送礼停留时间（默认1秒）+ 消失动画时间 + 两次送礼间隔时间（没人送礼物空窗期）全自由控制 -->
-                    <div class="form-row" style="margin-bottom:6px; padding:6px 8px; border-radius:7px; background:rgba(15,23,42,0.68); border:1px solid rgba(16,185,129,0.45);">
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; margin-bottom:5px;">
+                    <!-- ★ 礼物自动轮换模式 + 送礼停留时间 + 消失淡出时间 + 两次送礼空窗间隔时间（滑块+数字双联动即时生效） -->
+                    <div class="form-row" style="margin-bottom:6px; padding:7px 9px; border-radius:7px; background:rgba(15,23,42,0.72); border:1px solid rgba(16,185,129,0.48);">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
                             <label style="margin:0; font-size:11.5px; font-weight:800; color:#a7f3d0; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
                                 <input type="checkbox" id="sw-live-gift-empty-gap" checked style="width:13px; height:13px; margin:0; accent-color:#10b981; cursor:pointer;">
-                                <span>⏱️ 送完即消失 · 间隔再有人送礼 (每次换不同头像/名字/礼物)</span>
+                                <span>⏱️ 送完淡出消失 · 间隔后再弹下一位 (滑块/数字实时生效)</span>
                             </label>
                             <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                                <span id="txt-live-gift-gap-status" style="font-size:11px; font-weight:800; color:#a7f3d0;">(🎁 停留1s · 消失0.4s · 间隔1~3s)</span>
+                                <span id="txt-live-gift-gap-status" style="font-size:11px; font-weight:800; color:#a7f3d0;">(🟢 停留1.0s · 消失0.4s · 间隔1~3s)</span>
                                 <button type="button" class="sub-mini-act" id="btn-live-toggle-gift-gap-now" style="padding:1px 7px; background:rgba(16,185,129,0.22); color:#a7f3d0; border-color:rgba(52,211,153,0.55); font-weight:800;" title="点击立即进入「没人送礼物」空窗隐藏状态，再点立即弹出下一位新送礼人">🙈 立即空窗/弹出</button>
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-bottom:5px;">
-                            <div style="display:flex; flex-direction:column; gap:2px; background:rgba(30,41,59,0.65); padding:4px 6px; border-radius:5px; border:1px solid rgba(250,204,21,0.3);">
-                                <span style="font-size:10.5px; color:#fef08a; white-space:nowrap; font-weight:700;">送礼停留(秒)</span>
-                                <input type="number" id="in-live-gift-stay-sec" min="0.3" max="60" step="0.1" value="1.0" style="width:100%; text-align:center; font-weight:800; color:#fde047;" title="每次有人送礼弹出后，在画面上停留展示几秒（默认 1.0 秒）">
+
+                        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                            <span style="font-size:11px; font-weight:700; color:#cbd5e1; white-space:nowrap;">🎁 自动轮换范围：</span>
+                            <select id="sel-live-gift-rotate-mode" style="flex:1; background:#111827; color:#fde047; font-weight:700; font-size:11.5px; padding:4px 6px; border:1px solid rgba(250,204,21,0.38); border-radius:5px;">
+                                <option value="all" selected>🔄 全部 16 款热门礼物随机不重复轮换 (换人+换头像+换礼物)</option>
+                                <option value="luxury">👑 仅轮换大额豪礼 (嘉年华/超级火箭/跑车/飞机/城堡/皇冠)</option>
+                                <option value="fixed_gift">📌 固定当前所选礼物种类 (仅自动轮换不同送礼人与真人头像)</option>
+                            </select>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
+                            <div style="display:flex; flex-direction:column; gap:3px; background:rgba(30,41,59,0.68); padding:5px 7px; border-radius:6px; border:1px solid rgba(250,204,21,0.32);">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                    <span style="font-size:10.5px; color:#fef08a; font-weight:700;">1. 送礼停留展示 (秒)</span>
+                                    <input type="number" id="in-live-gift-stay-sec" min="0.3" max="60" step="0.1" value="1.0" style="width:58px; text-align:center; font-weight:800; color:#fde047; padding:2px 4px;" title="每次有人送礼弹出后，在画面上停留展示几秒（0.3 ~ 60秒）">
+                                </div>
+                                <input type="range" id="in-live-gift-stay-range" min="0.3" max="15" step="0.1" value="1.0" style="width:100%; accent-color:#facc15;">
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:2px; background:rgba(30,41,59,0.65); padding:4px 6px; border-radius:5px; border:1px solid rgba(244,114,182,0.3);">
-                                <span style="font-size:10.5px; color:#fbcfe8; white-space:nowrap; font-weight:700;">消失时间(秒)</span>
-                                <input type="number" id="in-live-gift-fade-sec" min="0.1" max="5" step="0.1" value="0.4" style="width:100%; text-align:center; font-weight:800; color:#f472b6;" title="送完礼物后弹窗淡出消失所花的时间（默认 0.4 秒）">
+
+                            <div style="display:flex; flex-direction:column; gap:3px; background:rgba(30,41,59,0.68); padding:5px 7px; border-radius:6px; border:1px solid rgba(244,114,182,0.32);">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                    <span style="font-size:10.5px; color:#fbcfe8; font-weight:700;">2. 淡出消失过渡 (秒)</span>
+                                    <input type="number" id="in-live-gift-fade-sec" min="0.1" max="5" step="0.05" value="0.4" style="width:58px; text-align:center; font-weight:800; color:#f472b6; padding:2px 4px;" title="送完礼物后弹窗淡出消失所花的时间（0.1 ~ 5秒）">
+                                </div>
+                                <input type="range" id="in-live-gift-fade-range" min="0.1" max="3" step="0.05" value="0.4" style="width:100%; accent-color:#f472b6;">
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:2px; background:rgba(30,41,59,0.65); padding:4px 6px; border-radius:5px; border:1px solid rgba(52,211,153,0.3);">
-                                <span style="font-size:10.5px; color:#a7f3d0; white-space:nowrap; font-weight:700;">最短间隔(秒)</span>
-                                <input type="number" id="in-live-gift-gap-min" min="0" max="300" step="0.5" value="1.0" style="width:100%; text-align:center; font-weight:800; color:#6ee7b7;" title="礼物消失后，最短隔多少秒没人送礼再弹出下一个人（填0为无空窗）">
+
+                            <div style="display:flex; flex-direction:column; gap:3px; background:rgba(30,41,59,0.68); padding:5px 7px; border-radius:6px; border:1px solid rgba(52,211,153,0.32);">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                    <span style="font-size:10.5px; color:#a7f3d0; font-weight:700;">3. 最短空窗间隔 (秒)</span>
+                                    <input type="number" id="in-live-gift-gap-min" min="0" max="300" step="0.1" value="1.0" style="width:58px; text-align:center; font-weight:800; color:#6ee7b7; padding:2px 4px;" title="礼物消失后，最短隔多少秒没人送礼再弹出下一个人（填0为无空窗连弹）">
+                                </div>
+                                <input type="range" id="in-live-gift-gap-min-range" min="0" max="20" step="0.1" value="1.0" style="width:100%; accent-color:#34d399;">
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:2px; background:rgba(30,41,59,0.65); padding:4px 6px; border-radius:5px; border:1px solid rgba(52,211,153,0.3);">
-                                <span style="font-size:10.5px; color:#a7f3d0; white-space:nowrap; font-weight:700;">最长间隔(秒)</span>
-                                <input type="number" id="in-live-gift-gap-max" min="0" max="300" step="0.5" value="3.0" style="width:100%; text-align:center; font-weight:800; color:#6ee7b7;" title="礼物消失后，最长隔多少秒没人送礼再弹出下一个人">
+
+                            <div style="display:flex; flex-direction:column; gap:3px; background:rgba(30,41,59,0.68); padding:5px 7px; border-radius:6px; border:1px solid rgba(52,211,153,0.32);">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                    <span style="font-size:10.5px; color:#a7f3d0; font-weight:700;">4. 最长空窗间隔 (秒)</span>
+                                    <input type="number" id="in-live-gift-gap-max" min="0" max="300" step="0.1" value="3.0" style="width:58px; text-align:center; font-weight:800; color:#6ee7b7; padding:2px 4px;" title="礼物消失后，最长隔多少秒没人送礼再弹出下一个人">
+                                </div>
+                                <input type="range" id="in-live-gift-gap-max-range" min="0" max="30" step="0.1" value="3.0" style="width:100%; accent-color:#34d399;">
                             </div>
                         </div>
+
                         <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                             <span style="font-size:10.5px; color:#94a3b8;">快捷节奏：</span>
                             <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="1.0" data-fade="0.4" data-gap-min="1.0" data-gap-max="3.0" style="padding:2px 6px;" title="默认推荐：每次送礼停留1秒，0.4秒消失，间隔1~3秒换下一个人送礼">标准(停1s·隔1~3s)</button>
-                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="1.0" data-fade="0.3" data-gap-min="0.5" data-gap-max="1.5" style="padding:2px 6px;" title="紧凑热闹：每次停留1秒，0.3秒消失，间隔0.5~1.5秒换下一个人">紧凑(停1s·隔0.5~1.5s)</button>
-                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="1.5" data-fade="0.5" data-gap-min="2.0" data-gap-max="5.0" style="padding:2px 6px;" title="自然节奏：每次停留1.5秒，0.5秒消失，间隔2~5秒换下一个人">自然(停1.5s·隔2~5s)</button>
-                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="2.0" data-fade="0.6" data-gap-min="4.0" data-gap-max="9.0" style="padding:2px 6px;" title="慢速冷清：每次停留2秒，0.6秒消失，间隔4~9秒换下一个人">慢间隔(停2s·隔4~9s)</button>
-                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="1.0" data-fade="0.25" data-gap-min="0" data-gap-max="0" style="padding:2px 6px;" title="0秒空窗：前一个人停留1秒消失后立即弹出下一个人">连弹(停1s·0s间隔)</button>
+                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="0.8" data-fade="0.25" data-gap-min="0.3" data-gap-max="1.0" style="padding:2px 6px;" title="紧凑热闹：每次停留0.8秒，0.25秒消失，间隔0.3~1秒换下一个人">热闹(停0.8s·隔0.3~1s)</button>
+                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="2.5" data-fade="0.5" data-gap-min="2.0" data-gap-max="5.0" style="padding:2px 6px;" title="自然节奏：每次停留2.5秒，0.5秒消失，间隔2~5秒换下一个人">自然(停2.5s·隔2~5s)</button>
+                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="4.0" data-fade="0.6" data-gap-min="5.0" data-gap-max="12.0" style="padding:2px 6px;" title="慢速久留：每次停留4秒，0.6秒消失，间隔5~12秒换下一个人">久留慢隔(停4s·隔5~12s)</button>
+                            <button type="button" class="sub-mini-act btn-gift-gap-preset" data-stay="1.2" data-fade="0.25" data-gap-min="0" data-gap-max="0" style="padding:2px 6px;" title="0秒空窗：前一个人停留1.2秒消失后立即弹出下一个人">无缝连弹(停1.2s·0s间隔)</button>
                         </div>
                     </div>
                     <div class="form-grid-2">
@@ -4583,11 +4611,11 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
     </div>
 </main>
 
-<script src="logos.js?v=20261211_v72"></script>
-<script src="player.js?v=20261211_v72"></script>
-<script src="danmaku.js?v=20261211_v72"></script>
-<script src="app.js?v=20261211_v72"></script>
-<script src="game-hud.js?v=20261211_v72"></script>
+<script src="logos.js?v=20261212_v73"></script>
+<script src="player.js?v=20261212_v73"></script>
+<script src="danmaku.js?v=20261212_v73"></script>
+<script src="app.js?v=20261212_v73"></script>
+<script src="game-hud.js?v=20261212_v73"></script>
 <script>
     // 自动迁移旧版 "4K-Laya-8669" / "Laya-1896" 缓存为独立的 [4K 徽标] + [SuSu-1896]
     window.addEventListener('DOMContentLoaded', () => {

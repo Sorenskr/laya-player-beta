@@ -9255,8 +9255,8 @@ window.switchRightTab = function (mode, opts) {
                     if (id === 'in-m-start-time' || id === 'in-m-total-time' || id === 'in-m-progress' || id === 'in-dyl-start-time' || id === 'in-dyl-total-time' || id === 'in-dyl-progress' || id === 'in-progress' || id === 'in-custom-sec' || id === 'in-media-scale' || id === 'in-pos-x' || id === 'in-pos-y') return;
                     // 未被用户手动修改过的仿真数据不从旧缓存恢复，而是每次页面加载随机生成（若勾选了「锁定当前状态栏」则完整恢复状态栏字段）
                     if (SIMULATION_TRANSIENT_FIELD_IDS.has(id) && !__userModifiedFieldSet.has(id) && !(isSbLockedSaved && STATUS_BAR_LOCKABLE_FIELD_IDS.has(id))) return;
-                    // 送礼停留时间、消失时间、最短/最长空窗间隔由独立 V3 存储管理，防止旧版 V12 缓存将其覆盖回 3.0 秒
-                    if (id === 'in-live-gift-stay-sec' || id === 'in-live-gift-fade-sec' || id === 'in-live-gift-gap-min' || id === 'in-live-gift-gap-max') return;
+                    // 送礼停留时间、消失时间、最短/最长空窗间隔及对应滑块由独立 V3 存储管理，防止旧版 V12 缓存将其覆盖或截断超出滑块上限的数值
+                    if (id === 'in-live-gift-stay-sec' || id === 'in-live-gift-fade-sec' || id === 'in-live-gift-gap-min' || id === 'in-live-gift-gap-max' || id === 'in-live-gift-stay-range' || id === 'in-live-gift-fade-range' || id === 'in-live-gift-gap-min-range' || id === 'in-live-gift-gap-max-range') return;
                     if (id === 'in-live-gift-speed' && Number(val) <= 0) return;
                     // 防止旧版直播间 8888 或 29/1000 缓存覆盖新版 1000~200万 点赞与在线人数
                     if (id === 'in-live-host-id' && (val === '8888' || val === '1.8萬')) return;
@@ -9304,8 +9304,8 @@ window.switchRightTab = function (mode, opts) {
 
             if (data.selects) {
                 Object.entries(data.selects).forEach(([id, val]) => {
-                    // 每次打开页面始终默认 1.0x 原速，且录制秒数由视频时间轴区间 (LAYA_LAST_MEDIA_STATE) 精确接管
-                    if (id === 'sel-preview-speed' || id === 'jy-sel-speed' || id === 'sel-record-sec' || id === 'sel-crop-orient') return;
+                    // 每次打开页面始终默认 1.0x 原速，且录制秒数由视频时间轴区间 (LAYA_LAST_MEDIA_STATE) 精确接管，礼物轮换范围由独立 V3 存储接管
+                    if (id === 'sel-preview-speed' || id === 'jy-sel-speed' || id === 'sel-record-sec' || id === 'sel-crop-orient' || id === 'sel-live-gift-rotate-mode') return;
                     if (SIMULATION_TRANSIENT_FIELD_IDS.has(id) && !__userModifiedFieldSet.has(id) && !(isSbLockedSaved && STATUS_BAR_LOCKABLE_FIELD_IDS.has(id))) return;
                     const el = document.getElementById(id);
                     if (el) {
@@ -9555,6 +9555,9 @@ window.switchRightTab = function (mode, opts) {
                 localStorage.removeItem(ACTIVE_SB_APP_ICONS_KEY);
                 localStorage.removeItem(CUSTOM_SB_APP_ICONS_KEY);
                 try { localStorage.removeItem('LAYA_USED_DANMAKU_TEXTS_V1'); } catch (_e) {}
+                try { localStorage.removeItem('LAYA_LIVE_GIFT_EMPTY_GAP_V3'); } catch (_e) {}
+                try { localStorage.removeItem('LAYA_LIVE_GIFT_QTY_RANGE_V1'); } catch (_e) {}
+                try { localStorage.removeItem('SUSU_GAME_HUD_STATE_V1'); } catch (_e) {}
                 if (window.LayaMediaPersistDB && typeof window.LayaMediaPersistDB.clearMedia === 'function') {
                     try {
                         await window.LayaMediaPersistDB.clearMedia();
@@ -12673,10 +12676,15 @@ window.switchRightTab = function (mode, opts) {
     const swLiveGiftEmptyGap = document.getElementById('sw-live-gift-empty-gap');
     const txtLiveGiftGapStatus = document.getElementById('txt-live-gift-gap-status');
     const btnLiveToggleGiftGapNow = document.getElementById('btn-live-toggle-gift-gap-now');
+    const selLiveGiftRotateMode = document.getElementById('sel-live-gift-rotate-mode');
     const inLiveGiftGapMin = document.getElementById('in-live-gift-gap-min');
     const inLiveGiftGapMax = document.getElementById('in-live-gift-gap-max');
     const inLiveGiftStaySec = document.getElementById('in-live-gift-stay-sec');
     const inLiveGiftFadeSec = document.getElementById('in-live-gift-fade-sec');
+    const inLiveGiftStayRange = document.getElementById('in-live-gift-stay-range');
+    const inLiveGiftFadeRange = document.getElementById('in-live-gift-fade-range');
+    const inLiveGiftGapMinRange = document.getElementById('in-live-gift-gap-min-range');
+    const inLiveGiftGapMaxRange = document.getElementById('in-live-gift-gap-max-range');
     const giftGapPresetBtns = document.querySelectorAll('.btn-gift-gap-preset');
     const inLiveGiftColor = document.getElementById('in-live-gift-color');
     const inLiveGiftColorHex = document.getElementById('in-live-gift-color-hex');
@@ -14145,8 +14153,10 @@ window.switchRightTab = function (mode, opts) {
                 pickNextRealHumanGiftAvatar(userTxt);
             }
         }
-        if (liveGiftSenderName) liveGiftSenderName.textContent = userTxt;
-        if (liveGiftDescTxt) liveGiftDescTxt.textContent = giftTxt;
+        const stageUserTxt = typeof toStageTrad === 'function' ? toStageTrad(userTxt) : userTxt;
+        const stageGiftTxt = typeof toStageTrad === 'function' ? toStageTrad(giftTxt) : giftTxt;
+        if (liveGiftSenderName) liveGiftSenderName.textContent = stageUserTxt;
+        if (liveGiftDescTxt) liveGiftDescTxt.textContent = stageGiftTxt;
         if (liveGiftItemIcon) {
             const giftSpriteUrl = getFluentEmojiSpriteUrl(iconTxt);
             if (giftSpriteUrl) {
@@ -14162,7 +14172,8 @@ window.switchRightTab = function (mode, opts) {
         if (liveGiftComboNum) liveGiftComboNum.textContent = countTxt;
 
         // 根据不同礼物颜色渲染百变流光胶囊渐变，让每次弹出的小窗口视觉不雷同
-        const matchedCatalog = LIVE_GIFT_CATALOG.find(item => item.icon === iconTxt || giftTxt.includes(item.name.replace(/^[^\s]+\s+/, '')));
+        const tradForMatch = typeof forceStageTrad === 'function' ? forceStageTrad(giftTxt) : giftTxt;
+        const matchedCatalog = LIVE_GIFT_CATALOG.find(item => item.icon === iconTxt || giftTxt.includes(item.name.replace(/^[^\s]+\s+/, '')) || tradForMatch.includes(item.name.replace(/^[^\s]+\s+/, '')));
         const rightGradColor = matchedCatalog ? matchedCatalog.endColor : currentGiftEndColor;
         liveGiftComboBanner.style.background = `linear-gradient(95deg, ${hexToRgba(baseColor, 0.94)} 0%, ${hexToRgba(baseColor, 0.84)} 55%, ${rightGradColor} 100%)`;
         liveGiftComboBanner.style.borderColor = hexToRgba(baseColor, 0.72);
@@ -14178,19 +14189,23 @@ window.switchRightTab = function (mode, opts) {
         }
     }
 
-    // 抽取下一组完全不重复的【送礼人名字 + 礼物名称与图标 + 胶囊渐变色 + 数量 + 真人头像】并应用到画面
-    function pickAndApplyNextUniqueGiftBundle(playSlideIn = true) {
+    // 抽取下一组完全不重复的【送礼人名字 + 礼物名称与图标(按轮换范围模式) + 胶囊渐变色 + 数量 + 真人头像】并应用到画面
+    function pickAndApplyNextUniqueGiftBundle(playSlideIn = true, forceRotateGiftKind = false) {
         if (!liveGiftComboBanner || isEditingGiftBanner) return;
 
         const curDisplayedUser = (liveGiftSenderName && liveGiftSenderName.textContent.trim()) || '';
         const curDisplayedGift = (liveGiftDescTxt && liveGiftDescTxt.textContent.trim()) || '';
+        const curDisplayedTradGift = typeof forceStageTrad === 'function' ? forceStageTrad(curDisplayedGift) : curDisplayedGift;
+        const rotateMode = (!forceRotateGiftKind && selLiveGiftRotateMode && selLiveGiftRotateMode.value)
+            ? selLiveGiftRotateMode.value
+            : 'all';
 
         // 1) 优先从 325+ 海外华人/AI 昵称去重库抽取完全不重复的送礼用户名
         let u = '';
         if (typeof window.claimUniqueNickname === 'function') {
             u = window.claimUniqueNickname();
         }
-        if (!u || u === curDisplayedUser) {
+        if (!u || u === curDisplayedUser || (typeof toStageTrad === 'function' && toStageTrad(u) === curDisplayedUser)) {
             let uIdx = Math.floor(Math.random() * giftUserPresets.length);
             for (let attempt = 0; attempt < 30; attempt++) {
                 const cand = Math.floor(Math.random() * giftUserPresets.length);
@@ -14205,34 +14220,41 @@ window.switchRightTab = function (mode, opts) {
             u = giftUserPresets[uIdx];
         }
 
-        // 2) 抽取一款与最近 5 次以及当前画面礼物完全不同的礼物（带专属图标、文案、主题色）
-        let gIdx = Math.floor(Math.random() * LIVE_GIFT_CATALOG.length);
-        for (let attempt = 0; attempt < 30; attempt++) {
-            const cand = Math.floor(Math.random() * LIVE_GIFT_CATALOG.length);
-            if (cand !== lastGiftCatalogIdx && !recentGiftCatalogIdxs.includes(cand) && LIVE_GIFT_CATALOG[cand].name !== curDisplayedGift) {
-                gIdx = cand;
-                break;
+        const c = pickRandomGiftQtyInRange(true);
+        if (inLiveGiftUser) inLiveGiftUser.value = u;
+        if (inLiveGiftCount) inLiveGiftCount.value = c;
+
+        // 2) 根据自动轮换范围决定礼物种类（all: 全部16款不重复轮换；luxury: 仅前6款大额豪礼不重复轮换；fixed_gift: 固定当前礼物仅换人换头像）
+        if (rotateMode !== 'fixed_gift') {
+            const poolLen = rotateMode === 'luxury' ? Math.min(6, LIVE_GIFT_CATALOG.length) : LIVE_GIFT_CATALOG.length;
+            const maxRecentKeep = rotateMode === 'luxury' ? 3 : 5;
+            let gIdx = Math.floor(Math.random() * poolLen);
+            for (let attempt = 0; attempt < 35; attempt++) {
+                const cand = Math.floor(Math.random() * poolLen);
+                const candName = LIVE_GIFT_CATALOG[cand].name;
+                if (cand !== lastGiftCatalogIdx && !recentGiftCatalogIdxs.includes(cand) && candName !== curDisplayedGift && candName !== curDisplayedTradGift) {
+                    gIdx = cand;
+                    break;
+                }
+            }
+            lastGiftCatalogIdx = gIdx;
+            recentGiftCatalogIdxs.push(gIdx);
+            while (recentGiftCatalogIdxs.length > maxRecentKeep) recentGiftCatalogIdxs.shift();
+            const giftItem = LIVE_GIFT_CATALOG[gIdx];
+
+            currentGiftEndColor = giftItem.endColor;
+            if (inLiveGiftName) inLiveGiftName.value = giftItem.name;
+            if (inLiveGiftIcon) inLiveGiftIcon.value = giftItem.icon;
+            if (inLiveGiftColor) inLiveGiftColor.value = giftItem.color;
+            if (inLiveGiftColorHex) inLiveGiftColorHex.value = giftItem.color;
+            if (selLiveGiftPreset) {
+                const optVal = `${giftItem.icon}|${giftItem.name}|${giftItem.color}`;
+                Array.from(selLiveGiftPreset.options).forEach(opt => {
+                    if (opt.value === optVal) selLiveGiftPreset.value = optVal;
+                });
             }
         }
-        lastGiftCatalogIdx = gIdx;
-        recentGiftCatalogIdxs.push(gIdx);
-        if (recentGiftCatalogIdxs.length > 5) recentGiftCatalogIdxs.shift();
-        const giftItem = LIVE_GIFT_CATALOG[gIdx];
-        const c = pickRandomGiftQtyInRange(true);
 
-        currentGiftEndColor = giftItem.endColor;
-        if (inLiveGiftUser) inLiveGiftUser.value = u;
-        if (inLiveGiftName) inLiveGiftName.value = giftItem.name;
-        if (inLiveGiftIcon) inLiveGiftIcon.value = giftItem.icon;
-        if (inLiveGiftCount) inLiveGiftCount.value = c;
-        if (inLiveGiftColor) inLiveGiftColor.value = giftItem.color;
-        if (inLiveGiftColorHex) inLiveGiftColorHex.value = giftItem.color;
-        if (selLiveGiftPreset) {
-            const optVal = `${giftItem.icon}|${giftItem.name}|${giftItem.color}`;
-            Array.from(selLiveGiftPreset.options).forEach(opt => {
-                if (opt.value === optVal) selLiveGiftPreset.value = optVal;
-            });
-        }
         // 3) 强制抽取一位全新的真人头像（每次送礼头像绝不重复）
         pickNextRealHumanGiftAvatar(u, true);
         applyLiveGiftBannerState(playSlideIn, false);
@@ -14980,10 +15002,10 @@ window.switchRightTab = function (mode, opts) {
     const btnLiveDmSpdPause = document.getElementById('btn-live-dm-spd-pause');
     const txtLiveAutoGiftState = document.getElementById('txt-live-auto-gift-state');
 
-    // 0~10档礼物切换间隔与连击跳动间隔表（0档=静止，1档=25秒/个超级慢，2档=15秒/个极慢，3档=9秒/个慢速，5档=3.5秒/个标准）
+    // 0~10档礼物连击数字跳动间隔表（0档=静止关闭轮播，1~10档精确调节连击数字跳动频率；每次送礼停留/淡出/空窗间隔秒数由下方专属面板精确控制）
     const GIFT_SWITCH_MS_TABLE = [0, 25000, 15000, 9000, 5500, 3500, 2200, 1500, 1000, 700, 450];
-    const GIFT_BOUNCE_MS_TABLE = [0, 5500, 3500, 2200, 1300, 850, 550, 380, 280, 200, 150];
-    const GIFT_SPEED_DESC_TABLE = ['⏸️静止不动', '🐢超级慢', '🐢极慢速', '慢速弹出', '舒缓轮播', '标准弹出', '欢快连发', '高频刷礼', '狂飙刷礼', '大哥屠屏', '满屏暴击'];
+    const GIFT_BOUNCE_MS_TABLE = [0, 2200, 1500, 1050, 720, 480, 360, 280, 220, 175, 140];
+    const GIFT_SPEED_DESC_TABLE = ['⏸️静止不动', '🐢超慢连击', '🐢极慢连击', '慢速连击', '舒缓连击', '标准', '欢快连发', '高频连击', '狂飙连击', '大哥屠屏', '满屏暴击'];
 
     function getLiveGiftSpeedVal() {
         const raw = inLiveGiftSpeed ? parseInt(inLiveGiftSpeed.value, 10) : 5;
@@ -14993,10 +15015,10 @@ window.switchRightTab = function (mode, opts) {
     function formatLiveGiftSpeedLabel(lv) {
         const clamped = Math.min(10, Math.max(0, Number.isNaN(parseInt(lv, 10)) ? 5 : parseInt(lv, 10)));
         if (clamped === 0) {
-            return '0档 · ⏸️ 静止不动 (固定不弹)';
+            return '0档 · ⏸️ 静止不动 (固定不轮播)';
         }
-        const secStr = (GIFT_SWITCH_MS_TABLE[clamped] / 1000).toFixed(1).replace(/\.0$/, '');
-        return `${clamped}档 · ${secStr}秒/个 (${GIFT_SPEED_DESC_TABLE[clamped]})`;
+        const bounceSec = (GIFT_BOUNCE_MS_TABLE[clamped] / 1000).toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+        return `${clamped}档 · 连击${bounceSec}s/跳 (${GIFT_SPEED_DESC_TABLE[clamped]})`;
     }
 
     const GIFT_COMBO_STEP_SEQ = ['x1', 'x2', 'x5', 'x9', 'x18', 'x52', 'x66', 'x99', 'x188', 'x520'];
@@ -15026,13 +15048,16 @@ window.switchRightTab = function (mode, opts) {
         }
     }
 
-    // ★ 送礼停留时间（默认1秒）、消失过渡时间（默认0.4秒）与两次送礼随机空窗间隔（默认1~3秒没人送礼）配置与状态机
+    // ★ 送礼轮换范围、停留时间（默认1秒）、消失过渡时间（默认0.4秒）与两次送礼随机空窗间隔（默认1~3秒没人送礼）配置与状态机
     const GIFT_EMPTY_GAP_STORAGE_KEY = 'LAYA_LIVE_GIFT_EMPTY_GAP_V3';
     try {
         const savedGapCfg = JSON.parse(localStorage.getItem(GIFT_EMPTY_GAP_STORAGE_KEY) || 'null');
         if (savedGapCfg && typeof savedGapCfg === 'object') {
             if (swLiveGiftEmptyGap && typeof savedGapCfg.enabled === 'boolean') {
                 swLiveGiftEmptyGap.checked = savedGapCfg.enabled;
+            }
+            if (selLiveGiftRotateMode && savedGapCfg.rotateMode && ['all', 'luxury', 'fixed_gift'].includes(savedGapCfg.rotateMode)) {
+                selLiveGiftRotateMode.value = savedGapCfg.rotateMode;
             }
             if (inLiveGiftStaySec && savedGapCfg.staySec !== undefined) {
                 inLiveGiftStaySec.value = String(Math.max(0.3, Math.min(60, parseFloat(savedGapCfg.staySec) || 1.0)));
@@ -15041,13 +15066,16 @@ window.switchRightTab = function (mode, opts) {
                 inLiveGiftFadeSec.value = String(Math.max(0.1, Math.min(5, parseFloat(savedGapCfg.fadeSec) || 0.4)));
             }
             if (inLiveGiftGapMin && savedGapCfg.gapMinSec !== undefined) {
-                inLiveGiftGapMin.value = String(Math.max(0, Math.min(300, parseFloat(savedGapCfg.gapMinSec) || 0)));
+                const parsedMin = parseFloat(savedGapCfg.gapMinSec);
+                inLiveGiftGapMin.value = String(Math.max(0, Math.min(300, Number.isNaN(parsedMin) ? 1.0 : parsedMin)));
             }
             if (inLiveGiftGapMax && savedGapCfg.gapMaxSec !== undefined) {
-                inLiveGiftGapMax.value = String(Math.max(0, Math.min(300, parseFloat(savedGapCfg.gapMaxSec) || 0)));
+                const parsedMax = parseFloat(savedGapCfg.gapMaxSec);
+                inLiveGiftGapMax.value = String(Math.max(0, Math.min(300, Number.isNaN(parsedMax) ? 3.0 : parsedMax)));
             }
         } else {
             if (swLiveGiftEmptyGap) swLiveGiftEmptyGap.checked = true;
+            if (selLiveGiftRotateMode) selLiveGiftRotateMode.value = 'all';
             if (inLiveGiftStaySec) inLiveGiftStaySec.value = '1.0';
             if (inLiveGiftFadeSec) inLiveGiftFadeSec.value = '0.4';
             if (inLiveGiftGapMin) inLiveGiftGapMin.value = '1.0';
@@ -15057,16 +15085,19 @@ window.switchRightTab = function (mode, opts) {
 
     function getLiveGiftEmptyGapConfig() {
         const enabled = !swLiveGiftEmptyGap || swLiveGiftEmptyGap.checked;
+        const rawMode = (selLiveGiftRotateMode && selLiveGiftRotateMode.value) ? selLiveGiftRotateMode.value : 'all';
+        const rotateMode = ['all', 'luxury', 'fixed_gift'].includes(rawMode) ? rawMode : 'all';
         const rawStay = inLiveGiftStaySec ? parseFloat(inLiveGiftStaySec.value) : 1.0;
         const rawFade = inLiveGiftFadeSec ? parseFloat(inLiveGiftFadeSec.value) : 0.4;
         const rawMin = inLiveGiftGapMin ? parseFloat(inLiveGiftGapMin.value) : 1.0;
         const rawMax = inLiveGiftGapMax ? parseFloat(inLiveGiftGapMax.value) : 3.0;
-        const cleanStay = Math.max(0.3, Math.min(60, Number.isNaN(rawStay) ? 1.0 : rawStay));
-        const cleanFade = Math.max(0.1, Math.min(5, Number.isNaN(rawFade) ? 0.4 : rawFade));
-        const cleanMin = Math.max(0, Math.min(300, Number.isNaN(rawMin) ? 1.0 : rawMin));
-        const cleanMax = Math.max(0, Math.min(300, Number.isNaN(rawMax) ? 3.0 : rawMax));
+        const cleanStay = Math.round(Math.max(0.3, Math.min(60, Number.isNaN(rawStay) ? 1.0 : rawStay)) * 100) / 100;
+        const cleanFade = Math.round(Math.max(0.1, Math.min(5, Number.isNaN(rawFade) ? 0.4 : rawFade)) * 100) / 100;
+        const cleanMin = Math.round(Math.max(0, Math.min(300, Number.isNaN(rawMin) ? 1.0 : rawMin)) * 100) / 100;
+        const cleanMax = Math.round(Math.max(0, Math.min(300, Number.isNaN(rawMax) ? 3.0 : rawMax)) * 100) / 100;
         return {
             enabled,
+            rotateMode,
             staySec: cleanStay,
             fadeSec: cleanFade,
             gapMinSec: Math.min(cleanMin, cleanMax),
@@ -15074,17 +15105,65 @@ window.switchRightTab = function (mode, opts) {
         };
     }
 
+    function syncGiftTimingSlidersAndPresetsUI(cfgInput, syncNumberInputs = false) {
+        const cfg = cfgInput || getLiveGiftEmptyGapConfig();
+        if (syncNumberInputs) {
+            if (inLiveGiftStaySec) inLiveGiftStaySec.value = String(cfg.staySec);
+            if (inLiveGiftFadeSec) inLiveGiftFadeSec.value = String(cfg.fadeSec);
+            if (inLiveGiftGapMin) inLiveGiftGapMin.value = String(cfg.gapMinSec);
+            if (inLiveGiftGapMax) inLiveGiftGapMax.value = String(cfg.gapMaxSec);
+        }
+        if (selLiveGiftRotateMode && selLiveGiftRotateMode.value !== cfg.rotateMode) {
+            selLiveGiftRotateMode.value = cfg.rotateMode;
+        }
+        if (inLiveGiftStayRange) {
+            const rMax = parseFloat(inLiveGiftStayRange.max) || 15;
+            inLiveGiftStayRange.value = String(Math.min(rMax, Math.max(0.3, cfg.staySec)));
+        }
+        if (inLiveGiftFadeRange) {
+            const rMax = parseFloat(inLiveGiftFadeRange.max) || 3;
+            inLiveGiftFadeRange.value = String(Math.min(rMax, Math.max(0.1, cfg.fadeSec)));
+        }
+        if (inLiveGiftGapMinRange) {
+            const rMax = parseFloat(inLiveGiftGapMinRange.max) || 20;
+            inLiveGiftGapMinRange.value = String(Math.min(rMax, Math.max(0, cfg.gapMinSec)));
+        }
+        if (inLiveGiftGapMaxRange) {
+            const rMax = parseFloat(inLiveGiftGapMaxRange.max) || 30;
+            inLiveGiftGapMaxRange.value = String(Math.min(rMax, Math.max(0, cfg.gapMaxSec)));
+        }
+        if (giftGapPresetBtns && giftGapPresetBtns.length > 0) {
+            giftGapPresetBtns.forEach(btn => {
+                const pStay = parseFloat(btn.getAttribute('data-stay') || '1.0');
+                const pFade = parseFloat(btn.getAttribute('data-fade') || '0.4');
+                const pMin = parseFloat(btn.getAttribute('data-gap-min') || '0');
+                const pMax = parseFloat(btn.getAttribute('data-gap-max') || '0');
+                const matched = Math.abs(pStay - cfg.staySec) < 0.02
+                    && Math.abs(pFade - cfg.fadeSec) < 0.02
+                    && ((pMax <= 0 && (!cfg.enabled || cfg.gapMaxSec <= 0))
+                        || (cfg.enabled && pMax > 0 && Math.abs(pMin - cfg.gapMinSec) < 0.02 && Math.abs(pMax - cfg.gapMaxSec) < 0.02));
+                btn.style.background = matched ? 'rgba(16, 185, 129, 0.32)' : '';
+                btn.style.borderColor = matched ? 'rgba(52, 211, 153, 0.9)' : '';
+                btn.style.color = matched ? '#ecfdf5' : '';
+            });
+        }
+    }
+
     function saveLiveGiftEmptyGapConfig() {
         const cfg = getLiveGiftEmptyGapConfig();
         try {
             localStorage.setItem(GIFT_EMPTY_GAP_STORAGE_KEY, JSON.stringify(cfg));
         } catch (_e) {}
+        if (typeof window.__bumpExportMutationVersion === 'function') {
+            window.__bumpExportMutationVersion();
+        }
     }
 
     let isGiftInEmptyGapNow = false;
     let isGiftFadingOutNow = false;
     let giftEmptyGapPhaseTimer = null;
     let giftFadeOutPhaseTimer = null;
+    let giftTimingInputDebounceTimer = null;
 
     function updateGiftGapStatusBadge() {
         const cfg = getLiveGiftEmptyGapConfig();
@@ -15092,19 +15171,35 @@ window.switchRightTab = function (mode, opts) {
             liveGiftComboBanner.style.setProperty('--gift-fade-out-sec', `${cfg.fadeSec}s`);
         }
         if (!txtLiveGiftGapStatus) return;
-        if (!cfg.enabled || cfg.gapMaxSec <= 0) {
-            txtLiveGiftGapStatus.textContent = `(🎁 停留${cfg.staySec}s · 消失${cfg.fadeSec}s · 0s空窗连弹)`;
-            txtLiveGiftGapStatus.style.color = '#93c5fd';
+        const autoOn = (!swLiveAutoCycleGift || swLiveAutoCycleGift.checked) && getLiveGiftSpeedVal() > 0;
+        if (!autoOn) {
+            txtLiveGiftGapStatus.textContent = '(⏸️ 已静止 · 固定展示当前礼物)';
+            txtLiveGiftGapStatus.style.color = '#fca5a5';
             return;
         }
-        if (isGiftInEmptyGapNow || isGiftFadingOutNow) {
-            txtLiveGiftGapStatus.textContent = `(🙈 间隔空窗中 · 没人送礼 ${cfg.gapMinSec}~${cfg.gapMaxSec}s)`;
+        if (!cfg.enabled || cfg.gapMaxSec <= 0) {
+            if (isGiftFadingOutNow) {
+                txtLiveGiftGapStatus.textContent = `(🌸 淡出切换中 ${cfg.fadeSec}s · 即将连弹下一位)`;
+                txtLiveGiftGapStatus.style.color = '#f9a8d4';
+            } else {
+                txtLiveGiftGapStatus.textContent = `(🟢 停留${cfg.staySec}s · 消失${cfg.fadeSec}s · 0s无缝连弹)`;
+                txtLiveGiftGapStatus.style.color = '#93c5fd';
+            }
+            return;
+        }
+        if (isGiftInEmptyGapNow) {
+            txtLiveGiftGapStatus.textContent = `(🌙 空窗间隔中 · 没人送礼 ${cfg.gapMinSec}~${cfg.gapMaxSec}s)`;
             txtLiveGiftGapStatus.style.color = '#fde047';
+        } else if (isGiftFadingOutNow) {
+            txtLiveGiftGapStatus.textContent = `(🌸 淡出消失中 ${cfg.fadeSec}s…)`;
+            txtLiveGiftGapStatus.style.color = '#f9a8d4';
         } else {
-            txtLiveGiftGapStatus.textContent = `(🎁 停留${cfg.staySec}s · 消失${cfg.fadeSec}s · 间隔${cfg.gapMinSec}~${cfg.gapMaxSec}s)`;
+            txtLiveGiftGapStatus.textContent = `(🟢 停留${cfg.staySec}s · 消失${cfg.fadeSec}s · 间隔${cfg.gapMinSec}~${cfg.gapMaxSec}s)`;
             txtLiveGiftGapStatus.style.color = '#a7f3d0';
         }
     }
+
+    syncGiftTimingSlidersAndPresetsUI(getLiveGiftEmptyGapConfig(), false);
 
     function setGiftEmptyGapVisualState(inGap, fadingOut = false) {
         isGiftInEmptyGapNow = !!inGap;
@@ -15176,7 +15271,7 @@ window.switchRightTab = function (mode, opts) {
             return;
         }
         if (!swLiveAutoCycleGift || swLiveAutoCycleGift.checked) {
-            const bounceComboMs = Math.min(480, GIFT_BOUNCE_MS_TABLE[giftSpdLv] || 420);
+            const bounceComboMs = GIFT_BOUNCE_MS_TABLE[giftSpdLv] || 480;
 
             liveGiftComboBounceTimer = setInterval(() => {
                 if (document.hidden && !window.__isExportRecording) return;
@@ -15189,14 +15284,26 @@ window.switchRightTab = function (mode, opts) {
 
             // 统一 3 阶段送礼循环：[1. 展示停留 staySec 秒 (默认1秒)] -> [2. 淡出消失 fadeSec 秒 (默认0.4秒)] -> [3. 无人送礼空窗间隔 gapMin~gapMax 秒] -> [弹出下一位全新头像/名字/礼物]
             setGiftEmptyGapVisualState(false, false);
+            // 当直播间未打开或处于后台标签页时挂起循环，由 enterLayaLiveRoom / visibilitychange / 700ms 守护在进入直播间时干净启动完整新周期（零后台空转）
+            if (!isLiveRoomOpenNow() || (document.hidden && !window.__isExportRecording)) {
+                return;
+            }
             const runStayFadeEmptyLoop = () => {
                 if (giftEmptyGapPhaseTimer) { clearTimeout(giftEmptyGapPhaseTimer); giftEmptyGapPhaseTimer = null; }
                 if (giftFadeOutPhaseTimer) { clearTimeout(giftFadeOutPhaseTimer); giftFadeOutPhaseTimer = null; }
 
+                if (!isLiveRoomOpenNow() || (document.hidden && !window.__isExportRecording)) {
+                    setGiftEmptyGapVisualState(false, false);
+                    return;
+                }
                 const curCfg = getLiveGiftEmptyGapConfig();
                 const curSpdLv = getLiveGiftSpeedVal();
                 if (curSpdLv <= 0 || (swLiveAutoCycleGift && !swLiveAutoCycleGift.checked)) {
                     setGiftEmptyGapVisualState(false, false);
+                    return;
+                }
+                if (isEditingGiftBanner) {
+                    giftEmptyGapPhaseTimer = setTimeout(runStayFadeEmptyLoop, 450);
                     return;
                 }
 
@@ -15205,7 +15312,12 @@ window.switchRightTab = function (mode, opts) {
 
                 // 阶段 1：送礼停留 stayMs（默认 1.0 秒）
                 giftEmptyGapPhaseTimer = setTimeout(() => {
-                    if (!isLiveRoomOpenNow() || isEditingGiftBanner) {
+                    giftEmptyGapPhaseTimer = null;
+                    if (!isLiveRoomOpenNow() || (document.hidden && !window.__isExportRecording)) {
+                        setGiftEmptyGapVisualState(false, false);
+                        return;
+                    }
+                    if (isEditingGiftBanner) {
                         runStayFadeEmptyLoop();
                         return;
                     }
@@ -15214,14 +15326,18 @@ window.switchRightTab = function (mode, opts) {
 
                     giftFadeOutPhaseTimer = setTimeout(() => {
                         giftFadeOutPhaseTimer = null;
-                        if (!isLiveRoomOpenNow() || isEditingGiftBanner) {
+                        if (!isLiveRoomOpenNow() || (document.hidden && !window.__isExportRecording)) {
+                            setGiftEmptyGapVisualState(false, false);
+                            return;
+                        }
+                        if (isEditingGiftBanner) {
                             setGiftEmptyGapVisualState(false, false);
                             runStayFadeEmptyLoop();
                             return;
                         }
                         const gapMs = pickRandomGiftEmptyGapMs();
                         if (gapMs <= 50) {
-                            // 0 秒空窗：消失后立即弹出下一位不同头像、不同名字、不同礼物的人
+                            // 0 秒空窗：淡出完成后立即弹出下一位不同头像、不同名字、不同礼物的人
                             setGiftEmptyGapVisualState(false, false);
                             pickAndApplyNextUniqueGiftBundle(true);
                             runStayFadeEmptyLoop();
@@ -15230,9 +15346,14 @@ window.switchRightTab = function (mode, opts) {
                         // 阶段 3：完全隐去，进入「没人送礼物」空窗间隔期（耗时 gapMs）
                         setGiftEmptyGapVisualState(true, false);
                         giftEmptyGapPhaseTimer = setTimeout(() => {
-                            // 空窗期结束：立即换下一位真人头像 + 不同名字 + 不同礼物滑入！
+                            giftEmptyGapPhaseTimer = null;
+                            if (!isLiveRoomOpenNow() || (document.hidden && !window.__isExportRecording)) {
+                                setGiftEmptyGapVisualState(false, false);
+                                return;
+                            }
+                            // 空窗期结束：立即换下一位真人头像 + 不同名字 + 对应轮换礼物滑入！
                             setGiftEmptyGapVisualState(false, false);
-                            if (isLiveRoomOpenNow() && !isEditingGiftBanner) {
+                            if (!isEditingGiftBanner) {
                                 pickAndApplyNextUniqueGiftBundle(true);
                             }
                             runStayFadeEmptyLoop();
@@ -15246,34 +15367,132 @@ window.switchRightTab = function (mode, opts) {
         }
     }
 
-    // 绑定送礼停留时间、消失时间、空窗间隔开关、最短/最长间隔秒数与一键预设按钮
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isLiveRoomOpenNow() && !window.__isExportRecording) {
+            const gSpd = getLiveGiftSpeedVal();
+            if (gSpd > 0 && (!swLiveAutoCycleGift || swLiveAutoCycleGift.checked) && !giftEmptyGapPhaseTimer && !giftFadeOutPhaseTimer) {
+                restartLiveGiftAutoCycleTimer();
+            }
+        }
+    });
+
+    function scheduleLiveGiftCycleApplyDebounced(delayMs = 180) {
+        if (giftTimingInputDebounceTimer) clearTimeout(giftTimingInputDebounceTimer);
+        giftTimingInputDebounceTimer = setTimeout(() => {
+            giftTimingInputDebounceTimer = null;
+            restartLiveGiftAutoCycleTimer();
+            if (!window.__isRestoringStorage && typeof triggerSaveStorage === 'function') {
+                triggerSaveStorage();
+            }
+        }, delayMs);
+    }
+
+    // 绑定自动轮换范围、送礼停留时间、消失时间、空窗间隔开关、滑块+数字双联动与一键预设按钮
+    if (selLiveGiftRotateMode) {
+        selLiveGiftRotateMode.addEventListener('change', () => {
+            saveLiveGiftEmptyGapConfig();
+            const modeVal = selLiveGiftRotateMode.value;
+            if (modeVal === 'luxury') {
+                pickAndApplyNextUniqueGiftBundle(true);
+                window.showToast('已切换为：仅自动轮换 6 款大额豪礼');
+            } else if (modeVal === 'fixed_gift') {
+                window.showToast('已切换为：固定当前礼物种类，仅轮换送礼人与头像');
+            } else {
+                pickAndApplyNextUniqueGiftBundle(true);
+                window.showToast('已切换为：全部 16 款热门礼物随机不重复轮换');
+            }
+            restartLiveGiftAutoCycleTimer();
+            if (!window.__isRestoringStorage && typeof triggerSaveStorage === 'function') {
+                triggerSaveStorage();
+            }
+        });
+    }
     if (swLiveGiftEmptyGap) {
         swLiveGiftEmptyGap.addEventListener('change', () => {
+            if (swLiveGiftEmptyGap.checked) {
+                const curMax = inLiveGiftGapMax ? (parseFloat(inLiveGiftGapMax.value) || 0) : 0;
+                if (curMax <= 0) {
+                    if (inLiveGiftGapMin) inLiveGiftGapMin.value = '1.0';
+                    if (inLiveGiftGapMax) inLiveGiftGapMax.value = '3.0';
+                }
+            }
+            const cfg = getLiveGiftEmptyGapConfig();
+            syncGiftTimingSlidersAndPresetsUI(cfg, false);
             saveLiveGiftEmptyGapConfig();
             restartLiveGiftAutoCycleTimer();
-            const cfg = getLiveGiftEmptyGapConfig();
             window.showToast(cfg.enabled
-                ? (`⏱️ 已开启送完消失+随机间隔：停留 ${cfg.staySec}s -> 消失 ${cfg.fadeSec}s -> 间隔 ${cfg.gapMinSec}~${cfg.gapMaxSec}s`)
-                : (`🎁 已设为 0 秒间隔连弹：停留 ${cfg.staySec}s -> 消失 ${cfg.fadeSec}s 后立即弹下一位`));
+                ? (`已开启送完消失+随机间隔：停留 ${cfg.staySec}s · 消失 ${cfg.fadeSec}s · 间隔 ${cfg.gapMinSec}~${cfg.gapMaxSec}s`)
+                : (`已设为 0 秒间隔连弹：停留 ${cfg.staySec}s · 消失 ${cfg.fadeSec}s 后立即弹下一位`));
         });
     }
     [inLiveGiftStaySec, inLiveGiftFadeSec, inLiveGiftGapMin, inLiveGiftGapMax].forEach(inp => {
         if (!inp) return;
         inp.addEventListener('change', () => {
+            if (giftTimingInputDebounceTimer) {
+                clearTimeout(giftTimingInputDebounceTimer);
+                giftTimingInputDebounceTimer = null;
+            }
+            if ((inp === inLiveGiftGapMin || inp === inLiveGiftGapMax) && swLiveGiftEmptyGap && !swLiveGiftEmptyGap.checked) {
+                const enteredGap = parseFloat(inp.value) || 0;
+                if (enteredGap > 0) swLiveGiftEmptyGap.checked = true;
+            }
             const cfg = getLiveGiftEmptyGapConfig();
-            if (inLiveGiftStaySec) inLiveGiftStaySec.value = String(cfg.staySec);
-            if (inLiveGiftFadeSec) inLiveGiftFadeSec.value = String(cfg.fadeSec);
-            if (inLiveGiftGapMin) inLiveGiftGapMin.value = String(cfg.gapMinSec);
-            if (inLiveGiftGapMax) inLiveGiftGapMax.value = String(cfg.gapMaxSec);
+            syncGiftTimingSlidersAndPresetsUI(cfg, true);
             saveLiveGiftEmptyGapConfig();
             restartLiveGiftAutoCycleTimer();
-            window.showToast(`⏱️ 送礼节奏已更新：停留 ${cfg.staySec}s · 消失 ${cfg.fadeSec}s · 间隔 ${cfg.gapMinSec}~${cfg.gapMaxSec}s`);
+            window.showToast(`送礼节奏已更新：停留 ${cfg.staySec}s · 消失 ${cfg.fadeSec}s · 间隔 ${cfg.enabled ? (cfg.gapMinSec + '~' + cfg.gapMaxSec + 's') : '0s'}`);
         });
         inp.addEventListener('input', () => {
+            const rawVal = parseFloat(inp.value);
+            if (Number.isNaN(rawVal)) return;
+            if ((inp === inLiveGiftGapMin || inp === inLiveGiftGapMax) && rawVal > 0 && swLiveGiftEmptyGap && !swLiveGiftEmptyGap.checked) {
+                swLiveGiftEmptyGap.checked = true;
+            }
+            const cfg = getLiveGiftEmptyGapConfig();
+            syncGiftTimingSlidersAndPresetsUI(cfg, false);
             saveLiveGiftEmptyGapConfig();
             updateGiftGapStatusBadge();
+            scheduleLiveGiftCycleApplyDebounced(220);
         });
     });
+
+    // 绑定 4 组范围滑块拖动 -> 实时同步数字框并立即热更新送礼定时器
+    [
+        { rangeEl: inLiveGiftStayRange, numEl: inLiveGiftStaySec, kind: 'stay' },
+        { rangeEl: inLiveGiftFadeRange, numEl: inLiveGiftFadeSec, kind: 'fade' },
+        { rangeEl: inLiveGiftGapMinRange, numEl: inLiveGiftGapMin, kind: 'gapMin' },
+        { rangeEl: inLiveGiftGapMaxRange, numEl: inLiveGiftGapMax, kind: 'gapMax' }
+    ].forEach(({ rangeEl, numEl, kind }) => {
+        if (!rangeEl || !numEl) return;
+        rangeEl.addEventListener('input', () => {
+            const val = parseFloat(rangeEl.value);
+            if (Number.isNaN(val)) return;
+            numEl.value = String(val);
+            if (kind === 'gapMin') {
+                const curMax = inLiveGiftGapMax ? parseFloat(inLiveGiftGapMax.value) : val;
+                if (!Number.isNaN(curMax) && val > curMax && inLiveGiftGapMax) {
+                    inLiveGiftGapMax.value = String(val);
+                }
+                if (val > 0 && swLiveGiftEmptyGap && !swLiveGiftEmptyGap.checked) {
+                    swLiveGiftEmptyGap.checked = true;
+                }
+            } else if (kind === 'gapMax') {
+                const curMin = inLiveGiftGapMin ? parseFloat(inLiveGiftGapMin.value) : 0;
+                if (!Number.isNaN(curMin) && val < curMin && inLiveGiftGapMin) {
+                    inLiveGiftGapMin.value = String(val);
+                }
+                if (val > 0 && swLiveGiftEmptyGap && !swLiveGiftEmptyGap.checked) {
+                    swLiveGiftEmptyGap.checked = true;
+                }
+            }
+            const cfg = getLiveGiftEmptyGapConfig();
+            syncGiftTimingSlidersAndPresetsUI(cfg, false);
+            saveLiveGiftEmptyGapConfig();
+            updateGiftGapStatusBadge();
+            scheduleLiveGiftCycleApplyDebounced(150);
+        });
+    });
+
     if (giftGapPresetBtns && giftGapPresetBtns.length > 0) {
         giftGapPresetBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -15294,11 +15513,13 @@ window.switchRightTab = function (mode, opts) {
                     if (inLiveGiftGapMin) inLiveGiftGapMin.value = String(gMin);
                     if (inLiveGiftGapMax) inLiveGiftGapMax.value = String(gMax);
                 }
+                const cfg = getLiveGiftEmptyGapConfig();
+                syncGiftTimingSlidersAndPresetsUI(cfg, true);
                 saveLiveGiftEmptyGapConfig();
                 restartLiveGiftAutoCycleTimer();
                 window.showToast(gMax <= 0
-                    ? `🎁 已切换为「连弹模式」：停留 ${gStay}s · 消失 ${gFade}s · 0秒间隔`
-                    : `⏱️ 已切换送礼节奏：停留 ${gStay}s · 消失 ${gFade}s · 间隔 ${gMin}~${gMax}s`);
+                    ? `已切换为「无缝连弹」：停留 ${gStay}s · 消失 ${gFade}s · 0秒间隔`
+                    : `已切换送礼节奏：停留 ${gStay}s · 消失 ${gFade}s · 间隔 ${gMin}~${gMax}s`);
             });
         });
     }
@@ -19052,19 +19273,49 @@ window.switchRightTab = function (mode, opts) {
 
         const readyAvPool = exportGiftAvatarImages.filter(img => img && img.complete && img.naturalWidth > 0);
         const activeAvPool = readyAvPool.length > 0 ? readyAvPool : exportGiftAvatarImages;
+        const expRotateMode = (typeof getLiveGiftEmptyGapConfig === 'function')
+            ? (getLiveGiftEmptyGapConfig().rotateMode || 'all')
+            : 'all';
+        const expCatalogPoolLen = expRotateMode === 'luxury' ? Math.min(6, LIVE_GIFT_CATALOG.length) : LIVE_GIFT_CATALOG.length;
         let prevUserIdx = giftUserPresets.indexOf(snapSender);
         let prevCatIdx = LIVE_GIFT_CATALOG.findIndex(item => item.icon === snapGiftIcon || snapGiftDesc.includes(item.name.replace(/^[^\s]+\s+/, '')));
+        if (prevCatIdx >= expCatalogPoolLen) prevCatIdx = 0;
         let prevAvIdx = activeAvPool.findIndex(img => img && img.src === snapAvatarSrc);
+        const usedExportSenderSet = new Set([snapSender]);
 
         for (let step = 1; step < 80; step++) {
-            let uIdx = (prevUserIdx + 1 + Math.floor(Math.random() * Math.max(1, giftUserPresets.length - 2))) % giftUserPresets.length;
-            if (uIdx < 0) uIdx = step % giftUserPresets.length;
-            prevUserIdx = uIdx;
+            let pickedSender = '';
+            if (typeof window.claimUniqueNickname === 'function') {
+                for (let tries = 0; tries < 5; tries++) {
+                    const candNick = window.claimUniqueNickname();
+                    if (candNick && !usedExportSenderSet.has(candNick)) {
+                        pickedSender = candNick;
+                        break;
+                    }
+                }
+            }
+            if (!pickedSender) {
+                let uIdx = (prevUserIdx + 1 + Math.floor(Math.random() * Math.max(1, giftUserPresets.length - 2))) % giftUserPresets.length;
+                if (uIdx < 0) uIdx = step % giftUserPresets.length;
+                prevUserIdx = uIdx;
+                pickedSender = giftUserPresets[uIdx];
+            }
+            usedExportSenderSet.add(pickedSender);
 
-            let gIdx = (prevCatIdx + 1 + Math.floor(Math.random() * Math.max(1, LIVE_GIFT_CATALOG.length - 2))) % LIVE_GIFT_CATALOG.length;
-            if (gIdx < 0) gIdx = step % LIVE_GIFT_CATALOG.length;
-            prevCatIdx = gIdx;
-            const catItem = LIVE_GIFT_CATALOG[gIdx];
+            let nextGiftDesc = snapGiftDesc;
+            let nextGiftIcon = snapGiftIcon;
+            let nextBaseColor = snapBaseColor;
+            let nextEndColor = snapEndColor;
+            if (expRotateMode !== 'fixed_gift') {
+                let gIdx = (prevCatIdx + 1 + Math.floor(Math.random() * Math.max(1, expCatalogPoolLen - 2))) % expCatalogPoolLen;
+                if (gIdx < 0) gIdx = step % expCatalogPoolLen;
+                prevCatIdx = gIdx;
+                const catItem = LIVE_GIFT_CATALOG[gIdx];
+                nextGiftDesc = catItem.name;
+                nextGiftIcon = catItem.icon;
+                nextBaseColor = catItem.color;
+                nextEndColor = catItem.endColor;
+            }
 
             let avImg = snapAvatarImg;
             if (activeAvPool.length > 0) {
@@ -19078,11 +19329,11 @@ window.switchRightTab = function (mode, opts) {
             const startQtyNum = parseInt(startQtyStr.replace(/[^\d]/g, ''), 10) || minQty;
 
             cycleSequence.push({
-                sender: giftUserPresets[uIdx],
-                giftDesc: catItem.name,
-                giftIcon: catItem.icon,
-                baseColor: catItem.color,
-                endColor: catItem.endColor,
+                sender: pickedSender,
+                giftDesc: nextGiftDesc,
+                giftIcon: nextGiftIcon,
+                baseColor: nextBaseColor,
+                endColor: nextEndColor,
                 comboNumVal: startQtyNum,
                 comboTxt: 'x' + startQtyNum,
                 avatarImg: avImg
@@ -19593,52 +19844,46 @@ window.switchRightTab = function (mode, opts) {
             const bounceComboMs = GIFT_BOUNCE_MS_TABLE[giftSpdLv] || 0;
             const autoGiftOn = (giftSpdLv > 0 && switchGiftMs > 0) && (!swLiveAutoCycleGift || swLiveAutoCycleGift.checked);
             const gapCfg = getLiveGiftEmptyGapConfig();
-            const useEmptyGapInExport = autoGiftOn && gapCfg.enabled;
+            const useEmptyGapInExport = autoGiftOn && gapCfg.enabled && gapCfg.gapMaxSec > 0;
 
-            // 计算当前录制时刻处于第几个送礼周期、是否处于「消失动画期」或「没人送礼物的空窗间隔期」
+            // 计算当前录制时刻处于第几个送礼周期、是否处于「消失动画期」或「没人送礼物的空窗间隔期」（与舞台 3 阶段预览 100% 同步）
             let giftCycleStep = 0;
             let giftPhaseMs = 9999;
-            let currentStayMs = Math.max(200, Math.round(gapCfg.staySec * 1000));
+            let currentStayMs = Math.max(300, Math.round(gapCfg.staySec * 1000));
             let currentFadeMs = Math.max(100, Math.round((gapCfg.fadeSec || 0.4) * 1000));
             let inExportEmptyGap = (!autoGiftOn && isGiftInEmptyGapNow);
 
-            if (useEmptyGapInExport) {
-                const stayMs = Math.max(200, Math.round(gapCfg.staySec * 1000));
+            if (autoGiftOn) {
+                const stayMs = Math.max(300, Math.round(gapCfg.staySec * 1000));
                 const fadeMs = Math.max(100, Math.round((gapCfg.fadeSec || 0.4) * 1000));
-                const minGapMs = Math.round(gapCfg.gapMinSec * 1000);
-                const maxGapMs = Math.round(gapCfg.gapMaxSec * 1000);
+                const minGapMs = useEmptyGapInExport ? Math.round(gapCfg.gapMinSec * 1000) : 0;
+                const maxGapMs = useEmptyGapInExport ? Math.round(gapCfg.gapMaxSec * 1000) : 0;
                 const spanGapMs = Math.max(0, maxGapMs - minGapMs);
                 // 为每个周期生成确定性的伪随机空窗时长（保证导出帧序列平滑连续且每段空窗长短自然变化）
                 let accMs = 0;
                 let stepIdx = 0;
-                while (stepIdx < 800) {
+                while (stepIdx < 1200) {
                     const pseudoRand = ((stepIdx * 9301 + 49297) % 233280) / 233280;
-                    const curGapMs = minGapMs + Math.round(pseudoRand * spanGapMs);
+                    const curGapMs = useEmptyGapInExport ? (minGapMs + Math.round(pseudoRand * spanGapMs)) : 0;
                     const totalPeriodMs = stayMs + fadeMs + curGapMs;
                     if (elapsedMs < accMs + totalPeriodMs) {
                         giftCycleStep = stepIdx;
                         giftPhaseMs = elapsedMs - accMs;
                         currentStayMs = stayMs;
                         currentFadeMs = fadeMs;
-                        inExportEmptyGap = giftPhaseMs >= (stayMs + fadeMs);
+                        inExportEmptyGap = useEmptyGapInExport && giftPhaseMs >= (stayMs + fadeMs);
                         break;
                     }
                     accMs += totalPeriodMs;
                     stepIdx++;
                 }
-            } else if (autoGiftOn) {
-                const activeCycleMs = Math.max(400, Math.round(gapCfg.staySec * 1000)) || switchGiftMs;
-                giftCycleStep = Math.floor(elapsedMs / activeCycleMs);
-                giftPhaseMs = elapsedMs % activeCycleMs;
-                currentStayMs = activeCycleMs;
-                currentFadeMs = 0;
             }
 
             if (!inExportEmptyGap) {
             const comboStepInCycle = (autoGiftOn && bounceComboMs > 0) ? Math.floor(Math.min(giftPhaseMs, currentStayMs - 1) / bounceComboMs) : 0;
             const comboBouncePhase = (autoGiftOn && bounceComboMs > 0 && giftPhaseMs < currentStayMs) ? ((giftPhaseMs % bounceComboMs) / bounceComboMs) : 1;
 
-            // ★ 根据当前送礼轮次 (giftCycleStep) 从预生成的无重复序列中取出对应的送礼人、头像、礼物、配色与起始数量（第 0 轮为画面当前展示状态，后续每一轮头像、昵称、礼物都不一样）
+            // ★ 根据当前送礼轮次 (giftCycleStep) 从预生成的无重复序列中取出对应的送礼人、头像、礼物、配色与起始数量（第 0 轮为画面当前展示状态，后续每一轮按轮换设置自动切换）
             const cycleItem = (autoGiftOn && expSnap && Array.isArray(expSnap.cycleSequence) && expSnap.cycleSequence.length > 0)
                 ? expSnap.cycleSequence[giftCycleStep % expSnap.cycleSequence.length]
                 : null;
@@ -19653,6 +19898,10 @@ window.switchRightTab = function (mode, opts) {
                 || (liveGiftDescTxt && liveGiftDescTxt.textContent.trim())
                 || (inLiveGiftName && inLiveGiftName.value.trim())
                 || '送 嘉年華';
+            if (typeof toStageTrad === 'function') {
+                expSender = toStageTrad(expSender);
+                expGiftDesc = toStageTrad(expGiftDesc);
+            }
             let expGiftIcon = (cycleItem && cycleItem.giftIcon)
                 || (expSnap && expSnap.giftIcon)
                 || (liveGiftItemIcon && liveGiftItemIcon.textContent.trim())
@@ -19681,10 +19930,10 @@ window.switchRightTab = function (mode, opts) {
                 expComboTxt = getNextGiftComboInRange(expComboNumVal, comboStepInCycle);
             }
 
-            // 进场滑入动效（第 1 轮起前 240ms）与停留结束后的平滑消失动效（按用户设定的消失时间 fadeSec 渐隐滑出）
+            // 进场滑入动效（第 1 轮起前 240ms）与停留结束后的平滑消失动效（无论是否开启空窗间隔，均按用户设定的消失时间 fadeSec 渐隐滑出）
             const enterAnimMs = Math.min(240, Math.round(currentStayMs * 0.35));
             const isSlidingNewGift = autoGiftOn && giftCycleStep > 0 && giftPhaseMs < enterAnimMs;
-            const isSlidingOutToGap = useEmptyGapInExport && giftPhaseMs >= currentStayMs;
+            const isSlidingOutToGap = autoGiftOn && currentFadeMs > 0 && giftPhaseMs >= currentStayMs && giftPhaseMs < (currentStayMs + currentFadeMs);
             let slideOffsetX = 0;
             let bannerAlpha = 1;
             if (isSlidingNewGift) {
@@ -20561,12 +20810,12 @@ window.switchRightTab = function (mode, opts) {
         // 2. 鼠标滚轮放大/缩小整个素材画面：排除内部弹幕、直播间公屏/礼物区、评论列表以及画面右侧音量调节条自身的滚轮操作
         const wheelTargetEl = workspaceEl || stageEl;
         wheelTargetEl.addEventListener('wheel', (e) => {
-            if (e.target && e.target.closest && (e.target.closest('.viewport-tabs') || e.target.closest('#jy-trimmer-panel') || e.target.closest('#crop-inspector-window') || e.target.closest('#stage-volume-rail-wrap'))) {
+            if (e.target && e.target.closest && (e.target.closest('.viewport-tabs') || e.target.closest('.viewport-tabs-stack') || e.target.closest('#jy-trimmer-panel') || e.target.closest('#crop-inspector-window') || e.target.closest('#stage-volume-rail-wrap'))) {
                 return;
             }
             const isOverEmptyArea = !boxEl.contains(e.target);
             if (!isOverEmptyArea && !isStagePanMode && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                if (e.target && e.target.closest && e.target.closest('.danmaku-item, #dy-comment-list, .live-bottom-section, #live-chat-scroll-box, #live-gift-combo-banner')) {
+                if (e.target && e.target.closest && e.target.closest('.danmaku-item, #dy-comment-list, .live-bottom-section, #live-chat-scroll-box, #live-gift-combo-banner, .susu-game-hud.gm-free-layout-on .gm-mod')) {
                     return;
                 }
             }
