@@ -372,7 +372,7 @@ function syncPauseButtonUI(isPaused) {
             const el = document.createElement('div');
             el.className = 'danmaku-item' + (isFixed ? ' is-fixed' : '');
             el.id = 'stage_' + dm.id;
-            el.textContent = dm.text;
+            el.textContent = (typeof window.formatStageLang === 'function') ? window.formatStageLang(dm.text) : dm.text;
 
             const effectiveTop = dm.customTop ? Math.min(92, Math.max(4, Number(dm.top) || 14)) : window.DanmakuEngine.getEffectiveTop(dm.top);
             el.style.top = effectiveTop + '%';
