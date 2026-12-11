@@ -699,7 +699,8 @@ main {
 }
 
 /* 竖屏模式下横屏视频居中取景框 (图3：上下纯黑，中间16:9横向视窗，上移留出全屏观看胶囊与下方文案空间) */
-.mode-mobile-port.port-land-box .media-container {
+.mode-mobile-port.port-land-box .media-container,
+.mode-mobile-game:not(.gm-mobile-orient-land).port-land-box .media-container {
     top: 18.5%;
     left: 0;
     width: 100%;
@@ -709,6 +710,8 @@ main {
 
 /* 横屏模式下切换为竖屏取景框 (左右纯黑，中间9:16竖向视窗) */
 .mode-pc.land-port-box .media-container,
+.mode-pc-game.land-port-box .media-container,
+.mode-mobile-game.gm-mobile-orient-land.land-port-box .media-container,
 .mode-mobile-land.land-port-box .media-container,
 .mode-dy-land.land-port-box .media-container {
     top: 0;

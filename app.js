@@ -74,16 +74,18 @@ window.switchRightTab = function (mode, opts) {
     const tabCinema = document.getElementById('tab-btn-m-cinema');
     const tabDy = document.getElementById('tab-btn-dy');
     const tabDm = document.getElementById('tab-btn-dm');
+    const tabGame = document.getElementById('tab-btn-game');
     
     const panelWeb = document.getElementById('panel-web-settings');
     const panelCinema = document.getElementById('panel-m-cinema-settings');
     const panelDy = document.getElementById('panel-dy-settings');
     const panelDm = document.getElementById('panel-dm-settings');
+    const panelGame = document.getElementById('panel-game-settings');
 
-    [tabWeb, tabCinema, tabDy, tabDm].forEach(b => b && b.classList.remove('active'));
-    [panelWeb, panelCinema, panelDy, panelDm].forEach(p => p && p.classList.remove('active'));
+    [tabWeb, tabCinema, tabDy, tabDm, tabGame].forEach(b => b && b.classList.remove('active'));
+    [panelWeb, panelCinema, panelDy, panelDm, panelGame].forEach(p => p && p.classList.remove('active'));
 
-    const resolvedMode = (mode === 'm-cinema' || mode === 'dy' || mode === 'dm') ? mode : 'web';
+    const resolvedMode = (mode === 'm-cinema' || mode === 'dy' || mode === 'dm' || mode === 'game') ? mode : 'web';
     if (!opts || !opts.preserveExpand) {
         if (typeof window.applyCleanFocusCardsForMode === 'function') {
             window.applyCleanFocusCardsForMode(resolvedMode);
@@ -99,6 +101,11 @@ window.switchRightTab = function (mode, opts) {
     } else if (resolvedMode === 'dm') {
         if (tabDm) tabDm.classList.add('active');
         if (panelDm) panelDm.classList.add('active');
+    } else if (resolvedMode === 'game') {
+        if (tabGame) tabGame.classList.add('active');
+        if (panelGame) panelGame.classList.add('active');
+        const qaModeBadgeEl = document.getElementById('qa-rail-mode-badge');
+        if (qaModeBadgeEl) qaModeBadgeEl.textContent = '遊戲界面';
     } else {
         if (tabWeb) tabWeb.classList.add('active');
         if (panelWeb) panelWeb.classList.add('active');
@@ -115,11 +122,13 @@ window.switchRightTab = function (mode, opts) {
     const tabCinema = document.getElementById('tab-btn-m-cinema');
     const tabDy = document.getElementById('tab-btn-dy');
     const tabDm = document.getElementById('tab-btn-dm');
+    const tabGame = document.getElementById('tab-btn-game');
 
     if (tabWeb) tabWeb.addEventListener('click', () => window.switchRightTab('web'));
     if (tabCinema) tabCinema.addEventListener('click', () => window.switchRightTab('m-cinema'));
     if (tabDy) tabDy.addEventListener('click', () => window.switchRightTab('dy'));
     if (tabDm) tabDm.addEventListener('click', () => window.switchRightTab('dm'));
+    if (tabGame) tabGame.addEventListener('click', () => window.switchRightTab('game'));
 
     /* ==========================================================================
        ★ 0.5 中间长条「⚡ 快速访问」快捷键导航栏：选中放大高亮、未选文字缩小、双向联动
@@ -237,6 +246,7 @@ window.switchRightTab = function (mode, opts) {
         if (document.getElementById('tab-btn-m-cinema')?.classList.contains('active')) return 'm-cinema';
         if (document.getElementById('tab-btn-dy')?.classList.contains('active')) return 'dy';
         if (document.getElementById('tab-btn-dm')?.classList.contains('active')) return 'dm';
+        if (document.getElementById('tab-btn-game')?.classList.contains('active')) return 'game';
         return 'web';
     }
 
@@ -266,6 +276,9 @@ window.switchRightTab = function (mode, opts) {
             }
         } else if (m === 'dm') {
             expandedIds.add('card-dm-studio');
+        } else if (m === 'game') {
+            expandedIds.add('card-gm-ai-scenario');
+            expandedIds.add('card-gm-layout-mods');
         } else {
             expandedIds.add('card-logo-switch');
             expandedIds.add('card-web-time');
@@ -9296,7 +9309,7 @@ window.switchRightTab = function (mode, opts) {
             if (typeof setRightAvatarFollowedByTab === 'function') {
                 setRightAvatarFollowedByTab(savedTopIdx === 0);
             }
-            if (data.viewportMode && ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land'].includes(data.viewportMode) && window.PlayerEngine && typeof window.PlayerEngine.activateViewportMode === 'function') {
+            if (data.viewportMode && ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land', 'mode-pc-game', 'mode-mobile-game'].includes(data.viewportMode) && window.PlayerEngine && typeof window.PlayerEngine.activateViewportMode === 'function') {
                 window.PlayerEngine.activateViewportMode(data.viewportMode);
             }
 
@@ -9845,7 +9858,7 @@ window.switchRightTab = function (mode, opts) {
         const activeRealSrc = getActiveLogoSrc(curKey);
         const isLightMode = !!(renderTarget && renderTarget.classList.contains('theme-light'));
 
-        ['header-brand-logo', 'player-mini-logo', 'm-brand-logo', 'dy-lf-wm-logo'].forEach(id => {
+        ['header-brand-logo', 'player-mini-logo', 'm-brand-logo', 'dy-lf-wm-logo', 'gm-brand-logo-img'].forEach(id => {
             const clonedImg = clonedDoc.getElementById(id);
             if (clonedImg) clonedImg.src = activeRealSrc;
         });
@@ -10325,6 +10338,18 @@ window.switchRightTab = function (mode, opts) {
             clonedWave.height = origWave.height;
             cCtx.drawImage(origWave, 0, 0);
         }
+
+        // ★ 同步克隆游戏界面 (电脑游戏端/手机游戏端) 的 4 路实景画中画监控 Canvas，确保截图与录屏导出 100% 清晰绘出监控小窗画面
+        ['gm-pip-alert-canvas', 'gm-pip-cam0-canvas', 'gm-pip-cam1-canvas', 'gm-pip-cam2-canvas'].forEach(pipId => {
+            const origCvs = document.getElementById(pipId);
+            const clonedCvs = clonedDoc.getElementById(pipId);
+            if (origCvs && clonedCvs && origCvs.width > 0 && origCvs.height > 0) {
+                clonedCvs.width = origCvs.width;
+                clonedCvs.height = origCvs.height;
+                const pCtx = clonedCvs.getContext('2d');
+                if (pCtx) pCtx.drawImage(origCvs, 0, 0);
+            }
+        });
 
         // ★ 关键修复：移除克隆节点中顶/底栏的 CSS linear-gradient 背景，改由下方 drawSeamlessHudGradients 使用原生 Canvas 2D 渐变绘制，
         // 彻底消除 html2canvas 内部 createPattern('repeat') 在渐变 100% 透明边界处回卷采样 0% 纯黑像素所产生的两条 1px 水平黑线！
@@ -10902,7 +10927,9 @@ window.switchRightTab = function (mode, opts) {
             document.body.appendChild(offCanvas);
 
             try {
-                const isPort = renderTarget.classList.contains('mode-mobile-port');
+                const isPort = (typeof window.isStagePortraitBox === 'function')
+                    ? window.isStagePortraitBox(renderTarget)
+                    : renderTarget.classList.contains('mode-mobile-port');
                 const isLand = renderTarget.classList.contains('mode-mobile-land');
                 const isDyLand = renderTarget.classList.contains('mode-dy-land');
 
@@ -16591,6 +16618,7 @@ window.switchRightTab = function (mode, opts) {
 
         return { apiKey: finalKey, apiUrl: finalUrl };
     }
+    window.__getSharedAiCredentials = getActiveLiveAiKeyAndUrl;
     setTimeout(() => {
         getActiveLiveAiKeyAndUrl();
         updateLiveAiQuotaStatusText();
@@ -20103,12 +20131,12 @@ window.switchRightTab = function (mode, opts) {
         if (!stageEl || !boxEl) return;
 
         // 自愈防护：若本地缓存曾导致 render-target 丢失画幅类名（出现 undefined），立即恢复为当前激活标签的画幅
-        const VALID_MODES = ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land'];
+        const VALID_MODES = ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land', 'mode-pc-game', 'mode-mobile-game'];
         function ensureValidModeClass() {
             const hasValid = VALID_MODES.some(m => boxEl.classList.contains(m));
             if (!hasValid) {
                 boxEl.classList.remove('undefined', 'null');
-                const activeTab = document.querySelector('.viewport-tabs .tab-btn.active[data-mode]');
+                const activeTab = document.querySelector('.viewport-tabs-stack .tab-btn.active[data-mode], .viewport-tabs .tab-btn.active[data-mode]');
                 const fallbackMode = (activeTab && activeTab.dataset.mode) || (window.PlayerEngine && VALID_MODES.includes(window.PlayerEngine.currentMode) ? window.PlayerEngine.currentMode : 'mode-pc');
                 boxEl.classList.add(fallbackMode);
                 if (window.PlayerEngine) window.PlayerEngine.currentMode = fallbackMode;
@@ -20210,7 +20238,9 @@ window.switchRightTab = function (mode, opts) {
             const stageH = stageEl.clientHeight || stageEl.getBoundingClientRect().height;
             if (!stageW || !stageH) return;
             // 直接基于当前模式的终态尺寸与缩放矩阵计算右侧边缘，彻底免疫切换横竖屏时 0.14s~0.25s CSS 过渡动画导致的中间态偏移
-            const isPortMode = boxEl.classList.contains('mode-mobile-port');
+            const isPortMode = (typeof window.isStagePortraitBox === 'function')
+                ? window.isStagePortraitBox(boxEl)
+                : boxEl.classList.contains('mode-mobile-port');
             const targetBaseW = isPortMode ? 366 : 1040;
             const targetBaseH = isPortMode ? 650 : 585;
             const zoomScale = Math.round(stageZoomPct) / 100;
@@ -20250,7 +20280,9 @@ window.switchRightTab = function (mode, opts) {
             }
             const stageW = stageEl.clientWidth || Math.max(600, (window.innerWidth || 1440) - 540);
             const stageH = stageEl.clientHeight || Math.max(620, (window.innerHeight || 920) - 104);
-            const isPortMode = boxEl.classList.contains('mode-mobile-port');
+            const isPortMode = (typeof window.isStagePortraitBox === 'function')
+                ? window.isStagePortraitBox(boxEl)
+                : boxEl.classList.contains('mode-mobile-port');
             const baseW = isPortMode ? 366 : 1040;
             const baseH = isPortMode ? 650 : 585;
             if (baseW <= 0 || baseH <= 0) return;
@@ -21840,7 +21872,15 @@ var qrcodegen_default = qrcodegen;
             const isPort = rt && rt.classList.contains('mode-mobile-port');
             const isLand = rt && rt.classList.contains('mode-mobile-land');
             const isDyLand = rt && rt.classList.contains('mode-dy-land');
+            const isGame = rt && (rt.classList.contains('mode-pc-game') || rt.classList.contains('mode-mobile-game'));
             const lines = [];
+            if (isGame && window.GameHudEngine && window.GameHudEngine.state && window.GameHudEngine.state.data) {
+                const gd = window.GameHudEngine.state.data;
+                if (gd.title) lines.push('【' + gd.title + '】');
+                if (gd.subtitle) lines.push(gd.subtitle);
+                if (gd.questMainText) lines.push('主線任務：' + gd.questMainText);
+                return lines.filter(Boolean).join('\n').trim();
+            }
             if (isPort) {
                 const isLive = rt.classList.contains('dy-live-open');
                 if (isLive) {

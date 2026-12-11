@@ -1,0 +1,1538 @@
+/* ==========================================================================
+   game-hud.css - SuSu 互动模拟器游戏界面样式 (电脑游戏端 16:9 & 手机游戏端 9:16/16:9)
+   ========================================================================== */
+
+/* 1. 顶部第二排：电脑游戏端 / 手机游戏端 专属切换栏 */
+.viewport-tabs-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+    max-width: 100%;
+    z-index: 6;
+    flex-shrink: 0;
+}
+
+.viewport-tabs-stack .viewport-tabs {
+    margin-bottom: 0;
+}
+
+.viewport-tabs-game-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, rgba(17, 21, 32, 0.96), rgba(12, 16, 26, 0.96));
+    padding: 3px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.12);
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.viewport-tabs-game-row::-webkit-scrollbar {
+    display: none;
+}
+
+.gm-row-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fde047;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.gm-row-tag svg,
+.gm-tab-ico svg,
+.gm-top-svg svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.tab-btn.tab-btn-game {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+}
+
+.tab-btn.tab-btn-game:hover:not(.active) {
+    color: #fef08a;
+    background: rgba(251, 191, 36, 0.10);
+    border-color: rgba(251, 191, 36, 0.25);
+}
+
+.tab-btn.tab-btn-game.active {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #ea580c 100%);
+    color: #ffffff;
+    border-color: rgba(254, 240, 138, 0.65);
+    box-shadow: 0 2px 12px rgba(245, 158, 11, 0.48);
+}
+
+.gm-top-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.78);
+    color: #e2e8f0;
+    transition: all 0.16s ease;
+}
+
+.gm-top-quick-btn:hover {
+    border-color: #fbbf24;
+    color: #fef08a;
+    background: rgba(51, 65, 85, 0.92);
+}
+
+.gm-top-quick-btn.gm-top-ai-btn {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+    border-color: rgba(52, 211, 153, 0.5);
+    color: #a7f3d0;
+}
+
+.gm-top-quick-btn.gm-top-ai-btn:hover {
+    background: linear-gradient(135deg, #059669, #0891b2);
+    color: #ffffff;
+    border-color: #6ee7b7;
+}
+
+.gm-top-quick-btn.is-active {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-color: #c4b5fd;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.45);
+}
+
+/* 2. 游戏画幅容器尺寸与原生播放器图层严格互斥显隐 */
+.mode-pc-game {
+    width: 1040px !important;
+    height: 585px !important;
+    min-width: 1040px !important;
+    min-height: 585px !important;
+    max-width: 1040px !important;
+    max-height: 585px !important;
+    flex-shrink: 0 !important;
+    aspect-ratio: 16 / 9;
+    border-radius: 0 !important;
+    border: none !important;
+}
+
+.mode-mobile-game {
+    width: 366px !important;
+    height: 650px !important;
+    min-width: 366px !important;
+    min-height: 650px !important;
+    max-width: 366px !important;
+    max-height: 650px !important;
+    flex-shrink: 0 !important;
+    aspect-ratio: 9 / 16;
+    border-radius: 0 !important;
+    border: none !important;
+}
+
+.mode-mobile-game.gm-mobile-orient-land {
+    width: 1040px !important;
+    height: 585px !important;
+    min-width: 1040px !important;
+    min-height: 585px !important;
+    max-width: 1040px !important;
+    max-height: 585px !important;
+    aspect-ratio: 16 / 9;
+}
+
+.susu-game-hud {
+    display: none;
+}
+
+.mode-pc-game .susu-game-hud,
+.mode-mobile-game .susu-game-hud {
+    display: block !important;
+}
+
+/* 在电脑游戏端与手机游戏端下隐藏传统视频播放器顶底栏与抖音社区图层 */
+.mode-pc-game .player-top,
+.mode-pc-game .player-bottom,
+.mode-pc-game .center-pause-wrap,
+.mode-pc-game .waveform-layer,
+.mode-pc-game .mobile-cinema-hud,
+.mode-pc-game .douyin-hud,
+.mode-pc-game .dy-land-hud,
+.mode-mobile-game .player-top,
+.mode-mobile-game .player-bottom,
+.mode-mobile-game .center-pause-wrap,
+.mode-mobile-game .waveform-layer,
+.mode-mobile-game .mobile-cinema-hud,
+.mode-mobile-game .douyin-hud,
+.mode-mobile-game .dy-land-hud {
+    display: none !important;
+}
+
+/* 3. 游戏 HUD 根图层与 6 大不同情景氛围主题变量 */
+.susu-game-hud {
+    --gm-accent: #fbbf24;
+    --gm-accent-glow: rgba(250, 204, 21, 0.62);
+    --gm-accent-soft: rgba(251, 191, 36, 0.18);
+    --gm-caret: #f59e0b;
+    --gm-panel-bg: rgba(16, 19, 25, 0.76);
+    --gm-panel-border: rgba(255, 255, 255, 0.17);
+    --gm-ult-main: #ef4444;
+    --gm-ult-glow: rgba(239, 68, 68, 0.78);
+    --gm-global-scale: 1;
+
+    position: absolute;
+    inset: 0;
+    z-index: 28;
+    pointer-events: none;
+    user-select: none;
+    font-family: 'Noto Sans TC', 'Noto Sans SC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    color: #f8fafc;
+    overflow: hidden;
+}
+
+/* 不同情景自动切换的 6 套主题光效 */
+.susu-game-hud[data-gm-theme="pink-allure"] {
+    --gm-accent: #f472b6;
+    --gm-accent-glow: rgba(244, 114, 182, 0.66);
+    --gm-accent-soft: rgba(236, 72, 153, 0.22);
+    --gm-caret: #fb7185;
+    --gm-panel-bg: rgba(22, 13, 24, 0.76);
+    --gm-panel-border: rgba(244, 114, 182, 0.25);
+    --gm-ult-main: #e11d48;
+    --gm-ult-glow: rgba(225, 29, 72, 0.82);
+}
+
+.susu-game-hud[data-gm-theme="cyan-stealth"] {
+    --gm-accent: #38bdf8;
+    --gm-accent-glow: rgba(56, 189, 248, 0.64);
+    --gm-accent-soft: rgba(14, 165, 233, 0.20);
+    --gm-caret: #22d3ee;
+    --gm-panel-bg: rgba(11, 18, 28, 0.78);
+    --gm-panel-border: rgba(56, 189, 248, 0.24);
+}
+
+.susu-game-hud[data-gm-theme="warm-onsen"] {
+    --gm-accent: #fb923c;
+    --gm-accent-glow: rgba(251, 146, 60, 0.64);
+    --gm-accent-soft: rgba(249, 115, 22, 0.20);
+    --gm-caret: #fbbf24;
+    --gm-panel-bg: rgba(24, 17, 13, 0.77);
+    --gm-panel-border: rgba(251, 191, 36, 0.24);
+}
+
+.susu-game-hud[data-gm-theme="emerald-clinic"] {
+    --gm-accent: #34d399;
+    --gm-accent-glow: rgba(52, 211, 153, 0.62);
+    --gm-accent-soft: rgba(16, 185, 129, 0.20);
+    --gm-caret: #6ee7b7;
+    --gm-panel-bg: rgba(11, 22, 22, 0.78);
+    --gm-panel-border: rgba(52, 211, 153, 0.24);
+}
+
+.susu-game-hud[data-gm-theme="cyber-violet"] {
+    --gm-accent: #c084fc;
+    --gm-accent-glow: rgba(192, 132, 252, 0.66);
+    --gm-accent-soft: rgba(168, 85, 247, 0.22);
+    --gm-caret: #e879f9;
+    --gm-panel-bg: rgba(18, 12, 30, 0.78);
+    --gm-panel-border: rgba(192, 132, 252, 0.26);
+    --gm-ult-main: #ec4899;
+    --gm-ult-glow: rgba(236, 72, 153, 0.80);
+}
+
+/* 轻微四周电影级暗角衬托，使任意亮底截图上的白色游戏文字都清晰锐利 */
+.gm-hud-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0) 19%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.48) 100%),
+        radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.32) 100%);
+    z-index: 0;
+}
+
+/* 4. 通用独立可拖拽 / 可缩放 HUD 模块基类 */
+.gm-mod {
+    --gm-dx: 0%;
+    --gm-dy: 0%;
+    --gm-mod-scale: 1;
+    position: absolute;
+    z-index: 2;
+    pointer-events: auto;
+    transform-origin: center center;
+    transform: translate(var(--gm-dx), var(--gm-dy)) scale(calc(var(--gm-global-scale, 1) * var(--gm-mod-scale, 1)));
+    transition: box-shadow 0.16s ease;
+}
+
+.gm-mod-clock,
+.gm-mod-deck {
+    transform: translate(calc(-50% + var(--gm-dx)), var(--gm-dy)) scale(calc(var(--gm-global-scale, 1) * var(--gm-mod-scale, 1)));
+}
+
+/* 自由排版开启时的模块虚线高亮框、名称角标与右下角缩放拖拽手柄（导出截图/录屏自动隐藏！） */
+.gm-mod-edit-chrome {
+    display: none;
+}
+
+.susu-game-hud.gm-free-layout-on .gm-mod {
+    outline: 1.5px dashed rgba(56, 189, 248, 0.78);
+    outline-offset: 3px;
+    border-radius: 10px;
+    cursor: move;
+}
+
+.susu-game-hud.gm-free-layout-on .gm-mod:hover,
+.susu-game-hud.gm-free-layout-on .gm-mod.is-gm-dragging {
+    outline-color: #fde047;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22);
+    z-index: 15;
+}
+
+.susu-game-hud.gm-free-layout-on .gm-mod-edit-chrome {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    top: -19px;
+    left: 0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(2, 132, 199, 0.92);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.gm-mod-resize-grip {
+    display: none;
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: #fde047;
+    border: 1.5px solid #0f172a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    cursor: nwse-resize;
+    z-index: 22;
+}
+
+.susu-game-hud.gm-free-layout-on .gm-mod-resize-grip {
+    display: block;
+}
+
+/* 导出高清截图或录屏时强制隐藏编辑辅助外框，确保 100% 原生纯净画面 */
+.stage-mag-export-suspend .gm-mod {
+    outline: none !important;
+}
+.stage-mag-export-suspend .gm-mod-edit-chrome,
+.stage-mag-export-suspend .gm-mod-resize-grip {
+    display: none !important;
+}
+
+/* ==========================================================================
+   5. 九大 HUD 模块精细复刻样式（电脑游戏端 1040x585 基准）
+   ========================================================================== */
+
+/* [模块 1] 左上角：图二 SuSu 官方 Logo + 立体描边游戏主标题 + 矢量徽章 + 副标题胶囊 */
+.gm-mod-brand {
+    top: 10px;
+    left: 12px;
+    transform-origin: top left;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.gm-brand-logo-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    transform: rotate(-4deg);
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.62), 0 0 12px rgba(56, 189, 248, 0.35);
+    background: #0f172a;
+}
+
+.gm-brand-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.gm-brand-titles {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.gm-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gm-main-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    line-height: 1.1;
+    text-shadow:
+        0 2px 0 rgba(15, 23, 42, 0.95),
+        0 -1px 0 rgba(15, 23, 42, 0.85),
+        1.5px 0 0 rgba(15, 23, 42, 0.88),
+        -1.5px 0 0 rgba(15, 23, 42, 0.88),
+        0 4px 10px rgba(0, 0, 0, 0.78);
+}
+
+.gm-title-badge-svg {
+    width: 28px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+.gm-title-badge-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.gm-sub-pill {
+    padding: 2.5px 11px;
+    border-radius: 999px;
+    background: rgba(16, 20, 27, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.4px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+
+/* [模块 2] 正上方居中：时间与回合阶段胶囊 */
+.gm-mod-clock {
+    top: 8px;
+    left: 50%;
+    transform-origin: top center;
+    padding: 5px 18px 6px;
+    border-radius: 13px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 102px;
+}
+
+.gm-clock-time {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.gm-clock-phase {
+    margin-top: 1px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+    white-space: nowrap;
+}
+
+/* [模块 3] 右上角：三维进度数值面板 + 齿轮设置圆钮 */
+.gm-mod-stats {
+    top: 10px;
+    right: 12px;
+    transform-origin: top right;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.gm-stats-card {
+    width: 218px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.gm-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.gm-stat-ico {
+    width: 17px;
+    height: 17px;
+    color: #f1f5f9;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gm-stat-ico svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-stat-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.gm-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+}
+
+.gm-stat-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.gm-stat-track {
+    margin-top: 3px;
+    width: 100%;
+    height: 5.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.gm-stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b59f58, #d8c37a);
+}
+
+.gm-stat-fill.is-amber {
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+
+.gm-stat-fill.is-pink {
+    background: linear-gradient(90deg, #ec4899, #f9a8d4);
+    box-shadow: 0 0 8px rgba(244, 114, 182, 0.48);
+}
+
+.gm-gear-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.gm-gear-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* [模块 4] 左中：主线任务与附加挑战面板 */
+.gm-mod-quest {
+    top: 72px;
+    left: 12px;
+    width: 212px;
+    transform-origin: top left;
+    padding: 9px 11px 10px;
+    border-radius: 12px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    font-size: 11px;
+    line-height: 1.42;
+}
+
+.gm-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gm-accent);
+    margin-bottom: 4px;
+}
+
+.gm-caret-ico {
+    width: 8px;
+    height: 9px;
+    color: var(--gm-caret);
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.gm-caret-ico svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-quest-check-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    color: #f1f5f9;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 2px;
+}
+
+.gm-chk-svg {
+    width: 13.5px;
+    height: 13.5px;
+    margin-top: 1.5px;
+    flex-shrink: 0;
+    color: #cbd5e1;
+}
+
+.gm-chk-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.gm-quest-target {
+    padding-left: 16px;
+    font-size: 10.5px;
+    color: #e2e8f0;
+}
+
+.gm-quest-prog {
+    margin-top: 4px;
+    padding-left: 2px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.gm-quest-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 7px 0 6px;
+}
+
+/* [模块 5] 中上方：场景监控 / 雷达盲区浮动扫描框（含红外扇形光束 SVG） */
+.gm-mod-radar {
+    top: 72px;
+    left: 266px;
+    transform-origin: top left;
+}
+
+.gm-radar-cone-svg {
+    position: absolute;
+    top: -34px;
+    left: -26px;
+    width: 118px;
+    height: 76px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.gm-radar-box {
+    position: relative;
+    z-index: 1;
+    padding: 7px 11px 8px;
+    border-radius: 10px;
+    background: rgba(14, 18, 24, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    min-width: 172px;
+}
+
+.gm-radar-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.gm-radar-ico {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    color: #ffffff;
+}
+
+.gm-radar-ico svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-radar-l1 {
+    margin-top: 2px;
+    padding-left: 12px;
+    font-size: 10.2px;
+    color: #e2e8f0;
+}
+
+.gm-radar-l2 {
+    margin-top: 2px;
+    font-size: 10.2px;
+    font-weight: 700;
+    color: var(--gm-accent);
+}
+
+/* [模块 6] 右中：高风险人物红色发光画中画警告卡 */
+.gm-mod-alert {
+    top: 198px;
+    right: 12px;
+    width: 152px;
+    transform-origin: center right;
+    padding: 7px 8px 8px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, rgba(44, 14, 16, 0.88) 0%, rgba(22, 13, 16, 0.90) 100%);
+    border: 1.5px solid rgba(248, 113, 113, 0.88);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.48), inset 0 0 12px rgba(239, 68, 68, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.gm-alert-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fecaca;
+    margin-bottom: 5px;
+}
+
+.gm-alert-warn-ico {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.gm-alert-warn-ico svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-pip-frame {
+    width: 100%;
+    height: 56px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0f131a;
+    position: relative;
+}
+
+.gm-pip-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.gm-alert-lead {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.2px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.gm-caret-red {
+    width: 7px;
+    height: 8px;
+    color: #f87171;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.gm-caret-red svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-alert-rows {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    font-size: 9.8px;
+    color: #e2e8f0;
+    line-height: 1.32;
+}
+
+/* [模块 7] 右下：环境观察三联实景监控画中画列 */
+.gm-mod-cams {
+    bottom: 10px;
+    right: 12px;
+    width: 152px;
+    transform-origin: bottom right;
+    padding: 6px 8px 7px;
+    border-radius: 11px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+}
+
+.gm-cams-head {
+    font-size: 10.8px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 4px;
+}
+
+.gm-cams-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gm-cam-tile {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #0b0f16;
+}
+
+.gm-cam-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2px 5px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.86) 100%);
+    font-size: 9px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* [模块 8] 左下：攻略提示面板 */
+.gm-mod-tips {
+    bottom: 10px;
+    left: 12px;
+    width: 212px;
+    transform-origin: bottom left;
+    padding: 8px 11px 9px;
+    border-radius: 12px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.gm-tips-ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+}
+
+.gm-tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 10px;
+    line-height: 1.36;
+    color: #e2e8f0;
+}
+
+.gm-tip-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gm-accent);
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+/* [模块 9] 正下方双层核心交互操控台（上层 5 格位置选择 + 下层 5 大战术动作卡 + 右侧红色终极执行圆钮） */
+.gm-mod-deck {
+    bottom: 10px;
+    left: 48.2%;
+    transform-origin: bottom center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.gm-slots-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 12px;
+    border-radius: 11px;
+    background: var(--gm-panel-bg);
+    border: 1px solid var(--gm-panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+}
+
+.gm-slot-prefix {
+    font-size: 11px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-right: 2px;
+    white-space: nowrap;
+}
+
+.gm-slots-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.gm-slot-btn {
+    min-width: 58px;
+    height: 40px;
+    padding: 3px 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(26, 30, 38, 0.78);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.gm-slot-btn:hover {
+    background: rgba(42, 48, 60, 0.9);
+}
+
+.gm-slot-btn.is-active {
+    border: 1.5px solid var(--gm-accent);
+    background: linear-gradient(180deg, var(--gm-accent-soft) 0%, rgba(28, 25, 18, 0.88) 100%);
+    box-shadow: 0 0 12px var(--gm-accent-glow), inset 0 0 8px var(--gm-accent-soft);
+    color: #ffffff;
+}
+
+.gm-slot-svg {
+    width: 15px;
+    height: 15px;
+    display: inline-flex;
+}
+
+.gm-slot-svg svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-slot-name {
+    font-size: 9.8px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 下层：5 大战术动作卡 + 红色终极圆钮 */
+.gm-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.gm-actions-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gm-action-card {
+    width: 86px;
+    height: 68px;
+    padding: 5px 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(20, 24, 31, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.gm-action-card:hover {
+    transform: translateY(-1px);
+    background: rgba(32, 38, 49, 0.9);
+}
+
+.gm-action-card.is-active {
+    border: 1.6px solid var(--gm-accent);
+    background: linear-gradient(180deg, rgba(45, 38, 18, 0.9) 0%, rgba(22, 20, 16, 0.92) 100%);
+    box-shadow: 0 0 15px var(--gm-accent-glow), inset 0 0 10px var(--gm-accent-soft);
+}
+
+.gm-action-svg {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    color: #ffffff;
+    margin-bottom: 1px;
+}
+
+.gm-action-svg svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-action-name {
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    line-height: 1.15;
+}
+
+.gm-action-sub {
+    font-size: 9px;
+    font-weight: 600;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+/* 右侧霓虹红双圈发光大圆形终极执行按钮（1:1 复刻图一右下大红圆钮） */
+.gm-ultimate-orb {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid #fecaca;
+    background: radial-gradient(circle at 50% 38%, rgba(220, 38, 38, 0.52) 0%, rgba(88, 14, 18, 0.92) 72%, rgba(45, 8, 12, 0.96) 100%);
+    box-shadow:
+        0 0 22px var(--gm-ult-glow),
+        0 0 8px rgba(254, 202, 202, 0.65),
+        inset 0 0 16px var(--gm-ult-glow);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.gm-ultimate-orb:hover {
+    transform: scale(1.04);
+    filter: brightness(1.12);
+}
+
+.gm-ultimate-orb:active {
+    transform: scale(0.97);
+}
+
+.gm-ult-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid rgba(254, 202, 202, 0.45);
+    pointer-events: none;
+}
+
+.gm-ult-svg {
+    width: 23px;
+    height: 23px;
+    display: inline-flex;
+    color: #ffffff;
+}
+
+.gm-ult-svg svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gm-ult-name {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.gm-ult-sub {
+    font-size: 8.8px;
+    font-weight: 600;
+    color: #fee2e2;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   6. 手机游戏端 (mode-mobile-game) 9:16 竖屏手游与 16:9 横屏手游专属人体工学布局
+   ========================================================================== */
+
+/* 手游顶部微状态栏（仅在 mode-mobile-game 显示，增强真机手游感） */
+.gm-mobile-top-statusbar {
+    display: none;
+}
+
+.mode-mobile-game .gm-mobile-top-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    right: 12px;
+    z-index: 4;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.86);
+    pointer-events: none;
+}
+
+.gm-mob-sb-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.gm-mob-sb-right svg {
+    width: 13px;
+    height: 11px;
+}
+
+/* 9:16 竖屏手游 (366x650) 专属错层无重叠人体工学排布：顶部左右错位、中央留出黄金人物视觉区、底部完整留白 */
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-brand {
+    top: 20px;
+    left: 8px;
+    max-width: 222px;
+    gap: 5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-brand-logo-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-main-title {
+    font-size: 13.8px;
+    white-space: nowrap;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-title-badge-svg {
+    width: 18px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-sub-pill {
+    font-size: 8px;
+    padding: 1.5px 6px;
+    max-width: 182px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-clock {
+    top: 20px;
+    right: 8px;
+    left: auto;
+    transform-origin: top right;
+    transform: translate(var(--gm-dx), var(--gm-dy)) scale(calc(var(--gm-global-scale, 1) * var(--gm-mod-scale, 1)));
+    padding: 3px 8px;
+    min-width: 78px;
+    max-width: 122px;
+    border-radius: 9px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-clock-time {
+    font-size: 13.5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-clock-phase {
+    font-size: 7.8px;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-stats {
+    top: 64px;
+    right: 8px;
+    gap: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-stats-card {
+    width: 146px;
+    padding: 5px 7px;
+    gap: 3.5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-stat-ico {
+    width: 11.5px;
+    height: 11.5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-stat-top {
+    font-size: 8.2px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-stat-track {
+    height: 3.8px;
+    margin-top: 2px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-gear-btn {
+    width: 22px;
+    height: 22px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-gear-btn svg {
+    width: 12px;
+    height: 12px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-quest {
+    top: 64px;
+    left: 8px;
+    width: 168px;
+    padding: 6px 7px;
+    font-size: 8.5px;
+    line-height: 1.3;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-sec-head {
+    font-size: 9.2px;
+    margin-bottom: 2px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-quest-target {
+    font-size: 8px;
+    padding-left: 12px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-chk-svg {
+    width: 11px;
+    height: 11px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-quest-divider {
+    margin: 4px 0;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-alert {
+    top: 138px;
+    right: 8px;
+    width: 142px;
+    padding: 5px 6px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-alert-head {
+    font-size: 9px;
+    margin-bottom: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-pip-frame {
+    height: 44px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-alert-lead {
+    font-size: 8.5px;
+    margin-top: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-alert-rows {
+    font-size: 8px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-radar {
+    top: 218px;
+    left: 8px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-radar-cone-svg {
+    width: 82px;
+    height: 52px;
+    top: -22px;
+    left: -14px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-radar-box {
+    padding: 4px 8px 5px;
+    min-width: 132px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-radar-head {
+    font-size: 9.2px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-radar-l1,
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-radar-l2 {
+    font-size: 8.2px;
+}
+
+/* 竖屏手游下：环境观察 3 格监控与战术提示并排停靠在操控台上方，不遮挡中央人物 */
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-tips {
+    bottom: 118px;
+    left: 8px;
+    width: 172px;
+    padding: 5px 7px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-tip-item {
+    font-size: 8px;
+    line-height: 1.26;
+    gap: 4px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-tip-item:nth-child(n+4) {
+    display: none;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-cams {
+    bottom: 118px;
+    right: 8px;
+    width: 170px;
+    padding: 4px 6px 5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-cams-head {
+    font-size: 8.8px;
+    margin-bottom: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-cams-stack {
+    flex-direction: row;
+    gap: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-cam-tile {
+    height: 44px;
+    flex: 1;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-cam-cap {
+    font-size: 7px;
+    padding: 1.5px 3px;
+}
+
+/* 竖屏手游底部双层技能操控台：348px 严丝合缝居中，右侧红圆钮完整留白绝不裁切 */
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-mod-deck {
+    bottom: 8px;
+    left: 50%;
+    width: 348px;
+    gap: 4px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slots-bar {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 6px;
+    gap: 3px;
+    justify-content: space-between;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slot-prefix {
+    font-size: 8.2px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slots-list {
+    gap: 2.5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slot-btn {
+    min-width: 50px;
+    height: 30px;
+    padding: 2px 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slot-svg {
+    width: 11.5px;
+    height: 11.5px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-slot-name {
+    font-size: 7.8px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-actions-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-actions-list {
+    gap: 3px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-action-card {
+    width: 53px;
+    height: 52px;
+    padding: 3px 1.5px;
+    border-radius: 8px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-action-svg {
+    width: 15px;
+    height: 15px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-action-name {
+    font-size: 7.8px;
+    max-width: 50px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-action-sub {
+    font-size: 6.8px;
+    max-width: 50px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-ultimate-orb {
+    width: 58px;
+    height: 58px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-ult-svg {
+    width: 16px;
+    height: 16px;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-ult-name {
+    font-size: 8.2px;
+    max-width: 52px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mode-mobile-game:not(.gm-mobile-orient-land) .gm-ult-sub {
+    font-size: 6.8px;
+}
+
+/* ==========================================================================
+   7. 右侧「游戏界面」配置面板专属紧凑控件样式
+   ========================================================================== */
+.gm-mod-ctl-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.gm-mod-ctl-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 42px;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.gm-mod-ctl-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.gm-mod-ctl-name input[type="checkbox"] {
+    accent-color: #f59e0b;
+    width: 13.5px;
+    height: 13.5px;
+    cursor: pointer;
+}
+
+.gm-mod-ctl-pct {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fbbf24;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}

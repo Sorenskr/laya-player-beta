@@ -516,8 +516,13 @@ window.PlayerEngine = {
     /* ==========================================================================
        1. 视口画幅切换器 (支持 mode-pc / mode-mobile-land / mode-mobile-port / mode-dy-land)
        ========================================================================== */
-    const VALID_VIEWPORT_MODES = ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land'];
-    const tabButtons = document.querySelectorAll('.viewport-tabs .tab-btn[data-mode]');
+    const VALID_VIEWPORT_MODES = ['mode-pc', 'mode-mobile-land', 'mode-mobile-port', 'mode-dy-land', 'mode-pc-game', 'mode-mobile-game'];
+    const tabButtons = document.querySelectorAll('.viewport-tabs-stack .tab-btn[data-mode], .viewport-tabs .tab-btn[data-mode]');
+    const isBoxPortraitHelper = (el) => {
+        const node = el || renderTarget;
+        if (!node) return false;
+        return node.classList.contains('mode-mobile-port') || (node.classList.contains('mode-mobile-game') && !node.classList.contains('gm-mobile-orient-land'));
+    };
     function activateViewportMode(targetMode) {
         if (!targetMode || !VALID_VIEWPORT_MODES.includes(targetMode)) {
             targetMode = VALID_VIEWPORT_MODES.includes(window.PlayerEngine.currentMode)
@@ -551,7 +556,10 @@ window.PlayerEngine = {
         const fontOsClass = renderTarget.classList.contains('font-os-android')
             ? ' font-os-android'
             : (renderTarget.classList.contains('font-os-ios') ? ' font-os-ios' : '');
-        renderTarget.className = `player-box ${targetMode} ${currentSkin}${cmtClass}${liveClass}${themeClass}${fontOsClass}`;
+        const gmMobLandClass = (targetMode === 'mode-mobile-game' && window.GameHudEngine && window.GameHudEngine.state && window.GameHudEngine.state.mobileOrient === 'land')
+            ? ' gm-mobile-orient-land'
+            : '';
+        renderTarget.className = `player-box ${targetMode} ${currentSkin}${cmtClass}${liveClass}${themeClass}${fontOsClass}${gmMobLandClass}`;
 
         if (targetMode === 'mode-mobile-land') {
             if (typeof window.switchRightTab === 'function') window.switchRightTab('m-cinema');
@@ -563,6 +571,21 @@ window.PlayerEngine = {
         } else if (targetMode === 'mode-dy-land') {
             if (typeof window.switchRightTab === 'function') window.switchRightTab('dy');
             window.PlayerEngine.cropOrient = 'land';
+        } else if (targetMode === 'mode-pc-game') {
+            if (typeof window.switchRightTab === 'function') window.switchRightTab('game');
+            window.PlayerEngine.cropOrient = 'land';
+            if (window.GameHudEngine) {
+                window.GameHudEngine.applyTransforms();
+                setTimeout(() => window.GameHudEngine.refreshPips(), 30);
+            }
+        } else if (targetMode === 'mode-mobile-game') {
+            if (typeof window.switchRightTab === 'function') window.switchRightTab('game');
+            const isLandMob = !!(window.GameHudEngine && window.GameHudEngine.state && window.GameHudEngine.state.mobileOrient === 'land');
+            window.PlayerEngine.cropOrient = isLandMob ? 'land' : 'port';
+            if (window.GameHudEngine) {
+                window.GameHudEngine.applyTransforms();
+                setTimeout(() => window.GameHudEngine.refreshPips(), 30);
+            }
         } else {
             if (typeof window.switchRightTab === 'function') window.switchRightTab('web');
             window.PlayerEngine.cropOrient = 'land';
@@ -825,7 +848,7 @@ window.PlayerEngine = {
             previewImg.src = imgUrl;
             if (cropThumbImg) cropThumbImg.src = imgUrl;
             previewImg.onload = () => {
-                const isPortNow = renderTarget.classList.contains('mode-mobile-port');
+                const isPortNow = isBoxPortraitHelper(renderTarget);
                 window.PlayerEngine.cropOrient = isPortNow ? 'port' : 'land';
                 if (isPortNow && swDyLandBox) swDyLandBox.checked = false;
                 if (inPosX) inPosX.value = 50;
@@ -844,6 +867,9 @@ window.PlayerEngine = {
                     window.__lastExtractedVideoFrames = [imgFrameUrl];
                     if (!isRestoring && typeof window.onVideoUploadedForLiveAi === 'function') {
                         window.onVideoUploadedForLiveAi(window.__lastUploadedMediaName || '', [imgFrameUrl]);
+                    }
+                    if (!isRestoring && window.GameHudEngine && typeof window.GameHudEngine.onMediaUploaded === 'function') {
+                        window.GameHudEngine.onMediaUploaded(window.__lastUploadedMediaName || '');
                     }
                 } catch (e) {}
             };
@@ -1123,6 +1149,11 @@ window.PlayerEngine = {
                     window.onVideoUploadedForLiveAi(window.__lastUploadedMediaName || '', aiFrames);
                 } catch (e) {}
             }
+            if (!isRestoring && window.GameHudEngine && typeof window.GameHudEngine.onMediaUploaded === 'function') {
+                try {
+                    window.GameHudEngine.onMediaUploaded(window.__lastUploadedMediaName || '');
+                } catch (e) {}
+            }
 
             // 彻底释放临时视频解码器，避免与主预览视频争抢硬件加速管线导致卡顿
             try {
@@ -1400,7 +1431,7 @@ window.PlayerEngine = {
        ========================================================================== */
     function checkMediaAspect() {
         const orient = window.PlayerEngine.cropOrient || 'land';
-        const isPortMode = renderTarget.classList.contains('mode-mobile-port');
+        const isPortMode = isBoxPortraitHelper(renderTarget);
         const dims = window.PlayerEngine.getMediaNaturalDimensions();
         const isLandscapeMedia = dims.width >= dims.height;
 
@@ -1462,7 +1493,7 @@ window.PlayerEngine = {
     }
 
     previewVideo.addEventListener('loadedmetadata', () => {
-        const isPortMode = renderTarget.classList.contains('mode-mobile-port');
+        const isPortMode = isBoxPortraitHelper(renderTarget);
         // 严格跟随当前画幅模式：手机竖屏默认竖屏取景框 (9:16)，横屏模式默认横屏取景框 (16:9)，且默认最大化 (100%)
         window.PlayerEngine.cropOrient = isPortMode ? 'port' : 'land';
         if (isPortMode && swDyLandBox) swDyLandBox.checked = false;

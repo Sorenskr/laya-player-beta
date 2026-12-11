@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>SuSu 播放器 · 全真机录屏与截图工作台</title>
     <!-- 浏览器标签页图标 (上传到 GitHub Pages 后不再显示地球图标) -->
-    <link rel="icon" href="favicon.png?v=20261210_v69" type="image/png">
+    <link rel="icon" href="favicon.png?v=20261211_v70" type="image/png">
     <!-- 引入官方原生级字体（异步非阻塞加载，首屏优先使用本机苹方/微软雅黑/思源系统字体秒开，绝不拖慢首屏） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,8 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261210_v69">
+    <link rel="stylesheet" href="style.css?v=20261211_v70">
+    <link rel="stylesheet" href="game-hud.css?v=20261211_v70">
     <style>
         /* ====== 内置加固样式：彻底解决右侧卡片并排歪斜与画质徽标/中央按键美化 ====== */
         .sidebar .tab-panel.active {
@@ -233,16 +234,45 @@
 <main>
     <!-- 中间预览工作区 -->
     <div class="workspace" id="left-workspace">
-        <div class="viewport-tabs">
-            <button class="tab-btn active" data-mode="mode-pc">💻 电脑网页端 (16:9)</button>
-            <button class="tab-btn" data-mode="mode-mobile-land">📱 手机横屏影音 (16:9)</button>
-            <button class="tab-btn" data-mode="mode-mobile-port">📲 手机竖屏社区 (9:16)</button>
-            <button class="tab-btn" data-mode="mode-dy-land" id="tab-btn-dy-land">🔄 竖屏全屏观看 (16:9)</button>
-            <span class="viewport-tabs-sep" aria-hidden="true"></span>
-            <button type="button" class="stage-top-ctrl-btn stage-top-mag-btn" id="btn-top-stage-mag" title="放大整个素材画面查看细节（滚轮缩放 / 按 M 键切换拖动 / 一键重置）">🔍 放大镜 <span id="txt-top-stage-zoom">100%</span></button>
-            <button type="button" class="stage-top-ctrl-btn stage-top-pan-btn" id="btn-top-stage-pan" title="按键盘 M 键或点击此按钮开启/关闭画面拖动查看模式">✋ 拖动(M)</button>
-            <button type="button" class="stage-top-ctrl-btn stage-top-reset-btn" id="btn-top-stage-reset" title="重置整个素材画面缩放为 100% 并恢复居中">↺ 重置</button>
-            <button type="button" class="stage-top-ctrl-btn stage-top-crop-btn" id="btn-top-crop-window" title="点击开启或关闭独立取景框浮窗（支持绿框拖拽/滚轮缩放构图）">📐 独立取景框</button>
+        <div class="viewport-tabs-stack">
+            <div class="viewport-tabs">
+                <button class="tab-btn active" data-mode="mode-pc">💻 电脑网页端 (16:9)</button>
+                <button class="tab-btn" data-mode="mode-mobile-land">📱 手机横屏影音 (16:9)</button>
+                <button class="tab-btn" data-mode="mode-mobile-port">📲 手机竖屏社区 (9:16)</button>
+                <button class="tab-btn" data-mode="mode-dy-land" id="tab-btn-dy-land">🔄 竖屏全屏观看 (16:9)</button>
+                <span class="viewport-tabs-sep" aria-hidden="true"></span>
+                <button type="button" class="stage-top-ctrl-btn stage-top-mag-btn" id="btn-top-stage-mag" title="放大整个素材画面查看细节（滚轮缩放 / 按 M 键切换拖动 / 一键重置）">🔍 放大镜 <span id="txt-top-stage-zoom">100%</span></button>
+                <button type="button" class="stage-top-ctrl-btn stage-top-pan-btn" id="btn-top-stage-pan" title="按键盘 M 键或点击此按钮开启/关闭画面拖动查看模式">✋ 拖动(M)</button>
+                <button type="button" class="stage-top-ctrl-btn stage-top-reset-btn" id="btn-top-stage-reset" title="重置整个素材画面缩放为 100% 并恢复居中">↺ 重置</button>
+                <button type="button" class="stage-top-ctrl-btn stage-top-crop-btn" id="btn-top-crop-window" title="点击开启或关闭独立取景框浮窗（支持绿框拖拽/滚轮缩放构图）">📐 独立取景框</button>
+            </div>
+
+            <!-- 第二排：电脑游戏端 & 手机游戏端 专属切换与 AI 识别/模块自由排版栏 -->
+            <div class="viewport-tabs-game-row">
+                <span class="gm-row-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>
+                    <span>遊戲端</span>
+                </span>
+                <button type="button" class="tab-btn tab-btn-game" data-mode="mode-pc-game">
+                    <span class="gm-tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+                    <span>电脑游戏端</span>
+                </button>
+                <button type="button" class="tab-btn tab-btn-game" data-mode="mode-mobile-game">
+                    <span class="gm-tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18.5" x2="14" y2="18.5"/></svg></span>
+                    <span>手机游戏端</span>
+                </button>
+                <button type="button" class="gm-top-quick-btn" id="btn-top-gm-mob-orient" title="切换手机游戏端为 9:16 竖屏手游或 16:9 横屏手游">
+                    <span class="gm-orient-txt">豎屏 9:16</span>
+                </button>
+                <span class="viewport-tabs-sep" aria-hidden="true"></span>
+                <button type="button" class="gm-top-quick-btn gm-top-ai-btn" id="btn-top-gm-ai-gen" title="根据当前上传的视频截图或画面帧，由 AI 自动识别场景生成全套互动游戏界面与专属矢量图标">
+                    <span class="gm-top-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                    <span>AI 識別生成</span>
+                </button>
+                <button type="button" class="gm-top-quick-btn" id="btn-top-gm-rand-scene" title="一键切换不同情景的游戏界面效果（不同文字、不同纯矢量图标、不同主题配色）">換情景</button>
+                <button type="button" class="gm-top-quick-btn" id="btn-top-gm-free-layout" title="开启后可直接用鼠标拖动每个游戏模块的位置，滚动滚轮或拖右下角调整每个模块大小">調位置/大小</button>
+                <button type="button" class="gm-top-quick-btn" id="btn-top-gm-reset-layout" title="恢复所有游戏模块的默认位置与默认大小">重置</button>
+            </div>
         </div>
 
         <div class="player-stage" id="player-stage">
@@ -1374,6 +1404,152 @@
                 <div class="dyl-subtitle-overlay sub-style-douyin" id="dyl-wrap-subtitle" style="display: none;">
                     <span id="dyl-disp-subtitle"></span>
                 </div>
+
+                <!-- =================================================================
+                     模式 5 & 6: SuSu 互动模拟器游戏界面 HUD (电脑游戏端 16:9 & 手机游戏端 9:16/16:9)
+                     0 Emoji 纯矢量高精度游戏图标 · 9 大独立模块支持自由拖动位置、滚轮调大小、双击改文字
+                     ================================================================= -->
+                <div class="susu-game-hud" id="susu-game-hud" data-gm-theme="amber-tactical">
+                    <div class="gm-hud-vignette"></div>
+
+                    <!-- 手游顶部原生微状态栏（仅在手机游戏端显示） -->
+                    <div class="gm-mobile-top-statusbar">
+                        <span>5G · SuSu Game</span>
+                        <span class="gm-mob-sb-right">
+                            <svg viewBox="0 0 20 14" fill="currentColor"><rect x="1" y="9" width="2.5" height="4" rx="0.6"/><rect x="5" y="6.5" width="2.5" height="6.5" rx="0.6"/><rect x="9" y="4" width="2.5" height="9" rx="0.6"/><rect x="13" y="1.5" width="2.5" height="11.5" rx="0.6"/></svg>
+                            <span>86%</span>
+                        </span>
+                    </div>
+
+                    <!-- [模块 1] 左上角：图二 SuSu 官方 Logo + 游戏主标题 + 矢量主题徽章 + 副标题胶囊 -->
+                    <div class="gm-mod gm-mod-brand" data-gm-mod="brand">
+                        <div class="gm-mod-edit-chrome"><span>標題區</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-brand-logo-box">
+                            <img src="SuSu.png" id="gm-brand-logo-img" alt="SuSu">
+                        </div>
+                        <div class="gm-brand-titles">
+                            <div class="gm-title-row">
+                                <span class="gm-main-title gm-editable" id="gm-disp-title" data-edit-path="title">傳紙條模擬器</span>
+                                <span class="gm-title-badge-svg" id="gm-disp-title-badge"></span>
+                            </div>
+                            <div class="gm-sub-pill gm-editable" id="gm-disp-subtitle" data-edit-path="subtitle">— 台灣高中 · 情書傳遞任務 —</div>
+                        </div>
+                    </div>
+
+                    <!-- [模块 2] 正上方居中：时间与回合阶段胶囊 -->
+                    <div class="gm-mod gm-mod-clock" data-gm-mod="clock">
+                        <div class="gm-mod-edit-chrome"><span>時間欄</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-clock-time gm-editable" id="gm-disp-clock-time" data-edit-path="clockTime">12:32</div>
+                        <div class="gm-clock-phase gm-editable" id="gm-disp-clock-phase" data-edit-path="clockPhase">(第5節 國文課)</div>
+                    </div>
+
+                    <!-- [模块 3] 右上角：三维进度数值条 + 独立矢量齿轮设置圆钮 -->
+                    <div class="gm-mod gm-mod-stats" data-gm-mod="stats">
+                        <div class="gm-mod-edit-chrome"><span>數值條</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-stats-card" id="gm-stats-rows"></div>
+                        <div class="gm-gear-btn" title="遊戲設置">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- [模块 4] 左中：主线任务与附加挑战面板 -->
+                    <div class="gm-mod gm-mod-quest" data-gm-mod="quest">
+                        <div class="gm-mod-edit-chrome"><span>任務面板</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-sec-head" id="gm-quest-main-head"></div>
+                        <div id="gm-quest-main-body"></div>
+                        <div class="gm-quest-divider"></div>
+                        <div class="gm-sec-head" id="gm-quest-sub-head"></div>
+                        <div id="gm-quest-sub-list"></div>
+                    </div>
+
+                    <!-- [模块 5] 画面中上方：场景关键点 / 监控雷达红外盲区浮动框 -->
+                    <div class="gm-mod gm-mod-radar" data-gm-mod="radar">
+                        <div class="gm-mod-edit-chrome"><span>雷達監測</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <svg class="gm-radar-cone-svg" viewBox="0 0 130 85" fill="none">
+                            <defs>
+                                <linearGradient id="gmRadarConeGrad" x1="22" y1="6" x2="75" y2="80" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#EF4444" stop-opacity="0.58"/>
+                                    <stop offset="100%" stop-color="#EF4444" stop-opacity="0.02"/>
+                                </linearGradient>
+                            </defs>
+                            <polygon points="24,6 124,56 8,82" fill="url(#gmRadarConeGrad)"/>
+                            <line x1="24" y1="6" x2="124" y2="56" stroke="rgba(248,113,113,0.55)" stroke-width="1"/>
+                            <line x1="24" y1="6" x2="8" y2="82" stroke="rgba(248,113,113,0.55)" stroke-width="1"/>
+                            <circle cx="24" cy="6" r="3" fill="#EF4444"/>
+                        </svg>
+                        <div class="gm-radar-box">
+                            <div class="gm-radar-head">
+                                <span class="gm-radar-ico" id="gm-radar-ico"></span>
+                                <span class="gm-editable" id="gm-radar-title" data-edit-path="radarTitle">監控攝影機</span>
+                            </div>
+                            <div class="gm-radar-l1 gm-editable" id="gm-radar-line1" data-edit-path="radarLine1">角度：210°（掃描中）</div>
+                            <div class="gm-radar-l2 gm-editable" id="gm-radar-line2" data-edit-path="radarLine2">盲區：左後方座位區（剩餘 6 秒）</div>
+                        </div>
+                    </div>
+
+                    <!-- [模块 6] 右中：高风险人物红色发光画中画警告卡 -->
+                    <div class="gm-mod gm-mod-alert" data-gm-mod="alert">
+                        <div class="gm-mod-edit-chrome"><span>高危預警</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-alert-head">
+                            <span class="gm-alert-warn-ico" id="gm-alert-warn-ico"></span>
+                            <span class="gm-editable" id="gm-alert-title" data-edit-path="alertTitle">任課老師（高風險）</span>
+                        </div>
+                        <div class="gm-pip-frame">
+                            <canvas class="gm-pip-canvas" id="gm-pip-alert-canvas" width="240" height="100"></canvas>
+                        </div>
+                        <div class="gm-alert-lead" id="gm-alert-lead"></div>
+                        <div class="gm-alert-rows" id="gm-alert-rows"></div>
+                    </div>
+
+                    <!-- [模块 7] 右下：环境观察三联实景监控画中画列 -->
+                    <div class="gm-mod gm-mod-cams" data-gm-mod="cams">
+                        <div class="gm-mod-edit-chrome"><span>環境觀察</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-cams-head gm-editable" id="gm-cams-title" data-edit-path="camsTitle">環境觀察</div>
+                        <div class="gm-cams-stack">
+                            <div class="gm-cam-tile">
+                                <canvas class="gm-pip-canvas" id="gm-pip-cam0-canvas" width="220" height="84"></canvas>
+                                <div class="gm-cam-cap gm-editable" id="gm-cam0-cap" data-edit-path="cams.0.label">監控視角 210° · 掃描中</div>
+                            </div>
+                            <div class="gm-cam-tile">
+                                <canvas class="gm-pip-canvas" id="gm-pip-cam1-canvas" width="220" height="84"></canvas>
+                                <div class="gm-cam-cap gm-editable" id="gm-cam1-cap" data-edit-path="cams.1.label">任課老師（門口 · 高風險）</div>
+                            </div>
+                            <div class="gm-cam-tile">
+                                <canvas class="gm-pip-canvas" id="gm-pip-cam2-canvas" width="220" height="84"></canvas>
+                                <div class="gm-cam-cap gm-editable" id="gm-cam2-cap" data-edit-path="cams.2.label">教導主任（未知位置 · 可能突襲）</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- [模块 8] 左下：攻略战术提示面板 -->
+                    <div class="gm-mod gm-mod-tips" data-gm-mod="tips">
+                        <div class="gm-mod-edit-chrome"><span>提示面板</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-sec-head" id="gm-tips-head"></div>
+                        <ul class="gm-tips-ul" id="gm-tips-list"></ul>
+                    </div>
+
+                    <!-- [模块 9] 正下方双层核心交互操控台（上层 5 格位置选择栏 + 下层 5 大战术动作卡 + 右侧红色终极执行圆钮） -->
+                    <div class="gm-mod gm-mod-deck" data-gm-mod="deck">
+                        <div class="gm-mod-edit-chrome"><span>底部操控台</span><span class="gm-mod-scale-tag">100%</span></div>
+                        <div class="gm-mod-resize-grip" title="拖动调整此模块大小"></div>
+                        <div class="gm-slots-bar">
+                            <span class="gm-slot-prefix gm-editable" id="gm-slot-prefix" data-edit-path="slotPrefix">藏匿位置：</span>
+                            <div class="gm-slots-list" id="gm-slots-list"></div>
+                        </div>
+                        <div class="gm-actions-row">
+                            <div class="gm-actions-list" id="gm-actions-list"></div>
+                            <button type="button" class="gm-ultimate-orb" id="gm-ultimate-orb"></button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1773,6 +1949,7 @@
             <button class="c-tab-btn" id="tab-btn-m-cinema">📱 手机横屏</button>
             <button class="c-tab-btn" id="tab-btn-dy">📲 竖屏社区</button>
             <button class="c-tab-btn" id="tab-btn-dm">💬 弹幕</button>
+            <button class="c-tab-btn" id="tab-btn-game">🎮 游戏端</button>
         </div>
         <div class="sidebar-clean-toolbar" id="sidebar-clean-toolbar">
             <span class="sidebar-clean-hint">💡 点击左侧画面自动定位 · 点击卡片标题可折叠</span>
@@ -4066,6 +4243,282 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
             </div>
         </div>
 
+        <!-- =================================================================
+             面板 5: 电脑游戏端 & 手机游戏端 (互动模拟器游戏界面专属配置)
+             ================================================================= -->
+        <div class="tab-panel" id="panel-game-settings">
+            <!-- 卡片 1: AI 视觉识别截图/视频生成游戏界面 & 情景剧本库 -->
+            <div class="panel-card" id="card-gm-ai-scenario">
+                <div class="card-header">
+                    <span>AI 視覺識別與情景劇本</span>
+                    <span class="badge-tip">0 Emoji 純矢量圖標</span>
+                </div>
+
+                <div class="form-row" style="background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 8px; padding: 9px 10px;">
+                    <div id="txt-gm-ai-status" style="font-size: 11px; color: #fde047; font-weight: 700; margin-bottom: 6px;">提示：上傳任意截圖或視頻後，點擊下方按鈕即可自動識別場景生成全套遊戲界面（雙擊畫面任意文字可直接原地修改）</div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-sm" id="btn-gm-ai-recognize" style="flex: 1; background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; font-weight: 800; padding: 7px 10px;">AI 識別當前截圖 / 視頻生成全套遊戲界面</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-gm-rand-scenario">換一套情景</button>
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #fde68a; margin-top: 7px; cursor: pointer;">
+                        <input type="checkbox" id="sw-gm-auto-ai" checked style="accent-color: #f59e0b; width: 13.5px; height: 13.5px;">
+                        <span>上傳新視頻或截圖時自動識別畫面並切換匹配遊戲界面</span>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <label>多情景預設劇本庫（不同情景自動切換不同文字、矢量圖標與配色）：</label>
+                    <select id="sel-gm-scenario" style="background: #151821; font-weight: 700; color: #fbbf24;">
+                        <option value="classroom_note">校園課堂 · 傳紙條模擬器（經典復刻）</option>
+                        <option value="office_overtime">深夜辦公室 · 秘密加班模擬器</option>
+                        <option value="neighbor_bedroom">深夜臥室 · 鄰居借宿模擬器</option>
+                        <option value="subway_night">末班電車 · 心跳車廂模擬器</option>
+                        <option value="private_spa">私密包廂 · 精油SPA模擬器</option>
+                        <option value="home_tutor">私密家訪 · 一對一輔導模擬器</option>
+                        <option value="night_ward">夜間查房 · 獨立病房模擬器</option>
+                        <option value="hotel_secret">高空酒店 · 落地窗密會模擬器</option>
+                    </select>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div>
+                        <label>遊戲氛圍主題光效</label>
+                        <select id="sel-gm-theme">
+                            <option value="amber-tactical">戰術琥珀金 + 警戒紅</option>
+                            <option value="pink-allure">深夜魅惑粉紫 + 緋紅</option>
+                            <option value="cyan-stealth">潛行特工青藍 + 紅外紅</option>
+                            <option value="warm-onsen">暖調流金橙 + 珊瑚紅</option>
+                            <option value="emerald-clinic">冷調醫療翠青 + 警示紅</option>
+                            <option value="cyber-violet">暗夜霓虹紫電 + 洋紅</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>手機遊戲端畫面方向</label>
+                        <select id="sel-gm-mobile-orient">
+                            <option value="port">豎屏手游 (9:16)</option>
+                            <option value="land">橫屏手游 (16:9)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-gm-shuffle-icons" style="flex: 1;">隨機更換全套純矢量圖標</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-gm-recrop-pip" style="flex: 1;">重新從原圖取景監控小窗</button>
+                    <input type="file" id="up-gm-alert-pip" accept="image/*" style="display: none;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-gm-up-alert-pip">自定義警告人物圖</button>
+                </div>
+            </div>
+
+            <!-- 卡片 2: 9 大模块自由拖拽位置、独立大小缩放与显隐开关 -->
+            <div class="panel-card" id="card-gm-layout-mods">
+                <div class="card-header">
+                    <span>模塊位置與大小自由調整</span>
+                    <span class="badge-tip">可拖拽 · 可縮放</span>
+                </div>
+
+                <div class="switch-tile highlight-tile">
+                    <span>開啟畫面模塊自由拖拽 & 滾輪調大小（也可按住 Alt 鍵直接拖）</span>
+                    <label class="ios-toggle">
+                        <input type="checkbox" id="sw-gm-free-layout">
+                        <span class="slider-round"></span>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="range-box">
+                        <label>全局遊戲界面整體大小</label>
+                        <span class="range-value" id="txt-gm-global-scale">100%</span>
+                    </div>
+                    <input type="range" id="in-gm-global-scale" min="65" max="145" value="100">
+                </div>
+
+                <div class="gm-mod-ctl-grid">
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-brand" checked><span>左上 SuSu 標題</span></label>
+                        <input type="range" id="in-gm-scale-brand" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-brand">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-clock" checked><span>頂部時間回合</span></label>
+                        <input type="range" id="in-gm-scale-clock" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-clock">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-stats" checked><span>右上數值進度</span></label>
+                        <input type="range" id="in-gm-scale-stats" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-stats">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-quest" checked><span>左中主線任務</span></label>
+                        <input type="range" id="in-gm-scale-quest" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-quest">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-radar" checked><span>中央雷達盲區</span></label>
+                        <input type="range" id="in-gm-scale-radar" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-radar">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-alert" checked><span>右中高危預警</span></label>
+                        <input type="range" id="in-gm-scale-alert" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-alert">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-cams" checked><span>右下環境觀察</span></label>
+                        <input type="range" id="in-gm-scale-cams" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-cams">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-tips" checked><span>左下攻略提示</span></label>
+                        <input type="range" id="in-gm-scale-tips" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-tips">100%</span>
+                    </div>
+                    <div class="gm-mod-ctl-row">
+                        <label class="gm-mod-ctl-name"><input type="checkbox" id="sw-gm-mod-deck" checked><span>底部技能操控台</span></label>
+                        <input type="range" id="in-gm-scale-deck" min="50" max="180" value="100">
+                        <span class="gm-mod-ctl-pct" id="txt-gm-scale-deck">100%</span>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-gm-reset-layout" style="width: 100%;">一鍵恢復所有模塊默認位置與大小</button>
+                </div>
+            </div>
+
+            <!-- 卡片 3: 全模块文字、开关选项与进度数值精细修改 -->
+            <div class="panel-card" id="card-gm-texts-edit">
+                <div class="card-header">
+                    <span>標題、任務與底部開關文字編輯</span>
+                    <span class="badge-tip">也可雙擊畫面直接改</span>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 120px; gap: 6px;">
+                    <div>
+                        <label>遊戲主標題</label>
+                        <input type="text" id="in-gm-title" value="傳紙條模擬器">
+                    </div>
+                    <div>
+                        <label>標題矢量徽章</label>
+                        <select id="sel-gm-title-badge">
+                            <option value="badge_letter">火漆信封</option>
+                            <option value="badge_heart_pulse">心電脈衝</option>
+                            <option value="badge_keycard">私密門禁卡</option>
+                            <option value="badge_wine">微醺紅酒杯</option>
+                            <option value="badge_spa">香薰精油瓶</option>
+                            <option value="badge_medical">夜間護理標</option>
+                            <option value="badge_train">末班電車標</option>
+                            <option value="badge_cam">潛行鏡頭標</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>副標題膠囊文字</label>
+                    <input type="text" id="in-gm-subtitle" value="— 台灣高中 · 情書傳遞任務 —">
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 100px 1fr; gap: 6px;">
+                    <div>
+                        <label>頂部時間</label>
+                        <input type="text" id="in-gm-clock-time" value="12:32">
+                    </div>
+                    <div>
+                        <label>頂部階段說明</label>
+                        <input type="text" id="in-gm-clock-phase" value="(第5節 國文課)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>右上數值條 1（名稱 / 顯示值 / 進度滑塊）</label>
+                    <div style="display: grid; grid-template-columns: 1fr 70px; gap: 6px; margin-bottom: 4px;">
+                        <input type="text" id="in-gm-stat0-label" value="情書傳遞進度">
+                        <input type="text" id="in-gm-stat0-val" value="40%">
+                    </div>
+                    <input type="range" id="in-gm-stat0-pct" min="0" max="100" value="40">
+                </div>
+
+                <div class="form-row">
+                    <label>右上數值條 2（名稱 / 顯示值 / 風險進度滑塊）</label>
+                    <div style="display: grid; grid-template-columns: 1fr 70px; gap: 6px; margin-bottom: 4px;">
+                        <input type="text" id="in-gm-stat1-label" value="暴露風險值">
+                        <input type="text" id="in-gm-stat1-val" value="68%">
+                    </div>
+                    <input type="range" id="in-gm-stat1-pct" min="0" max="100" value="68">
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 90px; gap: 6px;">
+                    <div>
+                        <label>右上數值行 3 名稱</label>
+                        <input type="text" id="in-gm-stat2-label" value="剩餘可嘗試次數">
+                    </div>
+                    <div>
+                        <label>右側數值</label>
+                        <input type="text" id="in-gm-stat2-val" value="3/3">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>左中主線任務 & 目標人物 & 進度</label>
+                    <input type="text" id="in-gm-quest-main" value="將情書成功傳遞給指定同學" style="margin-bottom: 4px;">
+                    <input type="text" id="in-gm-quest-target" value="（目標：林婉柔 3-2 No.16）" style="margin-bottom: 4px;">
+                    <input type="text" id="in-gm-quest-prog" value="任務進度：0/1（未送達）">
+                </div>
+
+                <div class="form-row">
+                    <label>附加挑戰列表（每行一條，點擊畫面方框可勾選）</label>
+                    <textarea id="in-gm-quest-subs" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label>中央雷達監測點（標題 / 參數行 / 盲區行）</label>
+                    <input type="text" id="in-gm-radar-title" style="margin-bottom: 4px;">
+                    <input type="text" id="in-gm-radar-l1" style="margin-bottom: 4px;">
+                    <input type="text" id="in-gm-radar-l2">
+                </div>
+
+                <div class="form-row">
+                    <label>右中高風險人物預警（標題 / 首行警告 / 狀態行每行一條）</label>
+                    <input type="text" id="in-gm-alert-title" style="margin-bottom: 4px;">
+                    <input type="text" id="in-gm-alert-lead" style="margin-bottom: 4px;">
+                    <textarea id="in-gm-alert-rows" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label>右下環境觀察 3 路監控說明（每行一格）</label>
+                    <textarea id="in-gm-cams-labels" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label>左下攻略提示列表（每行一條）</label>
+                    <textarea id="in-gm-tips-list" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label>底部上層 5 個位置/焦點開關（前綴 + 用 | 分隔 5 個選項，單擊畫面按鈕切換高亮）</label>
+                    <div style="display: grid; grid-template-columns: 95px 1fr; gap: 6px;">
+                        <input type="text" id="in-gm-slot-prefix" value="藏匿位置：">
+                        <input type="text" id="in-gm-slots-text">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>底部下層 5 大戰術動作按鈕（每行一個，格式：動作名（副說明））</label>
+                    <textarea id="in-gm-actions-text" rows="5"></textarea>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <div>
+                        <label>右側紅色終極圓鈕主文字</label>
+                        <input type="text" id="in-gm-ult-name" value="丟出紙條">
+                    </div>
+                    <div>
+                        <label>右側紅色終極圓鈕副文字</label>
+                        <input type="text" id="in-gm-ult-sub" value="（執行投擲）">
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- ================= 独立取景框与画面裁切控制 ================= -->
         <div class="panel-card" id="card-crop-box">
             <div class="card-header">
@@ -4130,10 +4583,11 @@ Eric張：請問背景裡那個小擺件是在哪裡買的呀，看著挺有意�
     </div>
 </main>
 
-<script src="logos.js?v=20261210_v69"></script>
-<script src="player.js?v=20261210_v69"></script>
-<script src="danmaku.js?v=20261210_v69"></script>
-<script src="app.js?v=20261210_v69"></script>
+<script src="logos.js?v=20261211_v70"></script>
+<script src="player.js?v=20261211_v70"></script>
+<script src="danmaku.js?v=20261211_v70"></script>
+<script src="app.js?v=20261211_v70"></script>
+<script src="game-hud.js?v=20261211_v70"></script>
 <script>
     // 自动迁移旧版 "4K-Laya-8669" / "Laya-1896" 缓存为独立的 [4K 徽标] + [SuSu-1896]
     window.addEventListener('DOMContentLoaded', () => {
